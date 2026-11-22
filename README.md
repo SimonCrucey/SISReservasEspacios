@@ -1,5 +1,32 @@
 # SISReservasEspacios
 
+## Web local en la rama frontend
+
+Esta rama añade una interfaz React/Vite sencilla, separada de `main` y de
+`practica-5`. No cambia los endpoints ni la autorización del backend.
+Inicio rápido desde la raíz (con `.env` privado ya preparado según la sección
+Contenedor):
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.web.yml up -d --build
+cd frontend
+npm ci
+npm run dev
+```
+
+Web: **http://127.0.0.1:5173**. Swagger: **http://localhost:5054/swagger**.
+Mailpit local: **http://127.0.0.1:8025**. Todos los puertos publicados son loopback.
+Si cambias APP_PORT, indica el mismo destino en `API_TARGET` antes de iniciar Vite.
+La sesión solo vive en memoria: recargar la página requiere volver a entrar.
+
+- [Guía de arranque y pruebas visuales](docs/guia-pruebas-web.md).
+- [Explicación del código y preguntas de defensa](docs/explicacion-frontend.md).
+- [Resultados de validación de backend y web](docs/verificacion-web.md).
+
+El Compose académico sigue disponible sin el override. No se ha movido la etiqueta
+`practica-5`: para evaluar la corrección posterior del arranque SQL se necesita
+el commit de backend de `main`, no la etiqueta anterior.
+
 Sistema de reservas de salones, canchas y equipos desarrollado para **Programación III · TDS-007 · ITLA · 2026-C-3**.
 
 Incluye Control de acceso, Gestión de permisos, reservas con máquina de estados, documentos con autorización y planificación exterior mediante WeatherAPI. La última versión publicada es Práctica 4. Práctica 5 se prepara localmente para revisión. Práctica 4 corresponde a la etiqueta `practica-4`, commit `64125eb9c74ab5811edb47cfaabf88dc23f32ddb`.
