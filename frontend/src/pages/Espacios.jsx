@@ -65,8 +65,8 @@ export default function Espacios() {
       <section className="card">
         <h2>Consulta un horario</h2>
         <p className="muted">
-          Selecciona un espacio arriba. Las fechas se introducen en tu hora
-          local y se envían en UTC.
+          Selecciona un espacio arriba. Introduce los horarios de República
+          Dominicana (America/Santo_Domingo); se envían a la API en UTC.
         </p>
         <form onSubmit={check}>
           <div className="form-grid">

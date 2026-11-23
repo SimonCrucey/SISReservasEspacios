@@ -22,7 +22,8 @@ export default function Reportes() {
       <h1>Decisiones con contexto</h1>
       <p className="muted">
         Agregados reales en SQL Server. Estándar ve sus datos; Administrador, el
-        conjunto.
+        conjunto. Los filtros Inicio/Fin representan hora de República
+        Dominicana (America/Santo_Domingo), con inicio incluido y fin excluido.
       </p>
       {action.feedback}
       <section className="card">

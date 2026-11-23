@@ -49,6 +49,7 @@ export default function Correos() {
             },
             { label: "Intentos", render: (r) => r.intentos },
             { label: "Creado", render: (r) => fecha(r.creadoEn) },
+            { label: "Enviado", render: (r) => fecha(r.enviadoEn) },
             {
               label: "Último intento",
               render: (r) => fecha(r.ultimoIntentoEn),

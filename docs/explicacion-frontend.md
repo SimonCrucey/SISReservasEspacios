@@ -115,8 +115,16 @@ la precisión de H-01. Solo da formato al número recibido.
 Los formularios llaman a `preventDefault` para evitar la navegación HTML
 tradicional. `new FormData(form)` recoge los campos y los convierte al DTO
 esperado. `espacioId` y los enums se envían como números.
-Los controles datetime-local representan la hora del usuario; `utc` convierte
-ese valor a ISO UTC con `toISOString`. El backend conserva sus validaciones.
+Los controles datetime-local representan el calendario y horario del recinto en
+`America/Santo_Domingo`, aunque el navegador esté en otra zona. `utc` usa
+`fromZonedTime` de date-fns-tz y devuelve ISO UTC. `fecha` muestra los instantes
+mediante Intl con esa misma zona explícita. No se suman cuatro horas manualmente.
+El backend identifica los DateTime UTC con `Z` al serializar, incluso cuando
+SQL devuelve Kind.Unspecified. No cambia los ticks ni las fechas guardadas.
+DateTimeOffset ya incluye su offset; DateOnly es una fecha de calendario y no
+se pasa a `fecha`. El backend conserva sus validaciones de entrada.
+La conversión está centralizada en `services/fechas.js`, usando
+[fromZonedTime](https://github.com/marnusw/date-fns-tz#fromzonedtime).
 Nunca se envía un `usuarioId` arbitrario para crear reservas o notificaciones.
 
 ## 12. Errores y carga
@@ -204,8 +212,8 @@ obtener tokens. El operador abre el buzón local para activar o recuperar.
     URL temporal y se revoca después de iniciar la descarga.
 11. **¿Cómo comunicas un conflicto?** api lanza un error con HTTP 409 y el mensaje
     de la API; useAccion lo muestra mediante Mensaje.
-12. **¿Qué zona horaria envías?** Los controles usan hora local y `utc` la
-    convierte a ISO UTC antes de llamar al backend.
+12. **¿Qué zona horaria envías?** El formulario usa hora de República Dominicana.
+    `utc` la convierte a ISO UTC con la zona IANA, independientemente del equipo.
 13. **¿Dónde se calculan las horas de los reportes?** En SQL mediante el servicio
     C#, conservando ticks de 100 ns; React solo presenta el resultado.
 14. **¿Por qué no hay botón para completar una reserva?** El contrato actual

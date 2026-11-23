@@ -365,6 +365,7 @@ try {
     $null=Api GET '/api/notificaciones' 401
     $bandeja=Api GET '/api/notificaciones' 200 $null $u
     Check 'Bandeja contiene permiso resuelto y reserva confirmada' ($bandeja.notificaciones.Count -ge 2)
+    Check 'Zona UTC en notificaciones recuperadas de SQL' ($bandeja.notificaciones[0].creadaEn -match 'Z$')
     $notificacion=$bandeja.notificaciones[0].id
     $null=Api PATCH "/api/notificaciones/$notificacion/leida" 404 $null $o
     $null=Api PATCH "/api/notificaciones/$notificacion/leida" 204 $null $u
@@ -375,6 +376,8 @@ try {
     $correoAntes=SqlLectura "SELECT COUNT(*) FROM CorreosEnCola WHERE UsuarioId=(SELECT Id FROM Usuarios WHERE Email='$($cuentas.uno.Email)');"
     $internaAntes=(Api GET '/api/notificaciones' 200 $null $u).notificaciones.Count
     $solicitud=Api POST '/api/permission-requests' 201 @{permiso=3} $u
+    $solicitudLeida=@((Api GET '/api/permission-requests/mine' 200 $null $u) | Where-Object id -eq $solicitud.id)[0]
+    Check 'Zona UTC en solicitudes recuperadas de SQL' ($solicitudLeida.creadaEn -match 'Z$')
     $null=Api POST "/api/permission-requests/$($solicitud.id)/reject" 200 @{motivoRechazo='Rechazo verificable P5'} $a
     $null=Api POST "/api/permission-requests/$($solicitud.id)/reject" 409 @{motivoRechazo='Duplicado'} $a
     $bandeja=Api GET '/api/notificaciones' 200 $null $u
@@ -387,6 +390,13 @@ try {
     $null=Api GET '/api/correos' 401
     $cola=Api GET '/api/correos' 200 $null $a
     Check 'Cola sin cuerpo ni tokens' ($cola.correos[0].PSObject.Properties.Name -notcontains 'cuerpo')
+    $correoUtc=$cola.correos[0]
+    $fechaSql=SqlLectura "SELECT CONVERT(varchar(33),CreadoEn,126) FROM CorreosEnCola WHERE Id='$($correoUtc.id)';"
+    Check 'SQL a JSON identifica UTC sin desplazar el instante' ($correoUtc.creadoEn -match 'Z$' -and
+        [DateTime]::Parse($fechaSql,[Globalization.CultureInfo]::InvariantCulture).Ticks -eq
+        [DateTime]::Parse($correoUtc.creadoEn,[Globalization.CultureInfo]::InvariantCulture,[Globalization.DateTimeStyles]::RoundtripKind).Ticks)
+    $enviadoUtc=@($cola.correos | Where-Object enviadoEn)[0]
+    Check 'Envio y ultimo intento identificados UTC' ($enviadoUtc.enviadoEn -match 'Z$' -and $enviadoUtc.ultimoIntentoEn -match 'Z$')
 
     # Datos deterministas de reporte. La misma reserva debe sumar una hora en el primer rango.
     $rango="?inicio=$([uri]::EscapeDataString($inicio.ToString('o')))&fin=$([uri]::EscapeDataString($fin.ToString('o')))"
@@ -395,6 +405,9 @@ try {
     $null=Api GET "/api/reportes/reservas$rango" 401
     $reporte=Api GET "/api/reportes/reservas$rango" 200 $null $u
     Check 'Reporte SQL horas de reservas' ($reporte.totalReservas -eq 1 -and [Math]::Abs($reporte.totalHoras-1) -lt 0.0001)
+    $reservaLeida=@((Api GET '/api/reservas/mine' 200 $null $u) | Where-Object id -eq $vigente.id)[0]
+    Check 'Reserva SQL y limites del reporte identificados UTC' ($reservaLeida.fechaInicio -match 'Z$' -and
+        $reservaLeida.fechaFin -match 'Z$' -and $reporte.inicio -match 'Z$' -and $reporte.fin -match 'Z$')
     # Regresión H-01: datetime2(7), fracciones almacenadas y ventanas parciales.
     $origenFraccion=$inicio.AddHours(2)
     $inicioFraccion=$origenFraccion.AddTicks(9000001)

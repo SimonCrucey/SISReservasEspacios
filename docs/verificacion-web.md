@@ -83,3 +83,49 @@ están ignorados. La sesión en memoria requiere login al recargar.
 No hay endpoints CRUD de espacios ni listado administrativo global de reservas;
 la web no inventa esos contratos ni expone la operación interna Completar.
 No se instalaron servicios permanentes ni se eliminaron datos de prueba.
+
+## Corrección de zona horaria — solo rama frontend
+
+La consulta de solo lectura de la cola existente encontró, por ejemplo,
+CreadoEn `2026-11-23T03:19:37.9150329` y EnviadoEn
+`2026-11-23T03:19:39.4050973`. Son columnas datetime2 de instantes UTC:
+el primer valor corresponde a 22/11/2026 11:19:37 p. m. en Santo Domingo,
+no a las 3:19 a. m. de ese día local. Creación y envío son instantes distintos.
+Se repitió la consulta tras reconstruir la API y los valores permanecieron iguales.
+
+SQL no conserva DateTime.Kind. La serialización predeterminada de un valor
+recuperado como Unspecified omite Z y resulta ambigua para JavaScript.
+`UtcDateTimeJsonConverter` identifica esos mismos ticks como UTC al escribir JSON;
+no altera datos ni normaliza silenciosamente entradas sin zona. Conserva los
+nulos y deja intactos DateOnly y DateTimeOffset.
+
+`fecha` usa Intl con America/Santo_Domingo explícita. `utc` interpreta los
+controles datetime-local como calendario del recinto mediante date-fns-tz;
+no usa la zona del equipo ni desplaza cuatro horas con una constante.
+Los intervalos de reportes siguen siendo [inicio, fin), convertidos una sola vez.
+Correos ahora distingue las columnas Creado, Enviado y Último intento.
+
+Resultados posteriores a la corrección:
+
+| Validación | Resultado |
+| --- | --- |
+| Compilación .NET | 0 errores, 0 advertencias |
+| Suite .NET | 189 aprobadas, 0 fallidas, 0 omitidas |
+| Suite frontend | 10 aprobadas, 0 fallidas |
+| Compilación Vite | Correcta |
+| Auditoría npm | 0 vulnerabilidades informadas |
+| Regresión SQL/SMTP | 195 PASS, 147 HTTP, sin fallos |
+| Edge configurado en Asia/Tokyo | 33 verificaciones aprobadas |
+| Modelo EF | Sin cambios pendientes ni migraciones nuevas |
+
+La regresión SQL usó `sisp5-2ce3a6ddaf054271a1b2dd525bf645bf` y comparó los
+ticks almacenados con la fecha JSON UTC, además de comprobar notificaciones,
+permisos, reservas, límites de reportes, envío y último intento. Se mantuvieron
+aprobadas la precisión H-01, la autorización y las pruebas de persistencia.
+El recorrido Edge usó `sisweb-zona20261122` y comprobó una fecha de envío visible
+en Santo Domingo pese a la zona Tokio del navegador. Las pruebas unitarias
+cubren medianoche, cambio de mes/año, nulos, fechas sin zona y filtros diarios.
+
+La API principal local se reconstruyó con esta corrección y respondió HTTP 200
+en Swagger; no se ejecutaron UPDATE de fechas ni migraciones de datos.
+No se modificaron main ni practica-5 y no hubo publicación.

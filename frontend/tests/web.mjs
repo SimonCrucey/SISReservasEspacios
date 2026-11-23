@@ -5,9 +5,15 @@ import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
+import { formatInTimeZone } from "date-fns-tz";
 
 const project = process.env.WEB_TEST_PROJECT || "";
 const target = process.env.WEB_TEST_API || "";
+const webUrl = process.env.WEB_TEST_URL || "http://127.0.0.1:5173";
+assert(
+  /^http:\/\/127\.0\.0\.1:\d+$/.test(webUrl),
+  "WEB_TEST_URL debe ser loopback.",
+);
 if (
   !/^sisweb-[a-z0-9]+$/.test(project) ||
   !/^http:\/\/127\.0\.0\.1:\d+$/.test(target)
@@ -142,12 +148,13 @@ try {
     );
   browser = await chromium.launch({ channel: "msedge", headless: true });
   const context = await browser.newContext({
+    timezoneId: "Asia/Tokyo", // La interfaz debe seguir usando la zona dominicana.
     viewport: { width: 1440, height: 1000 },
     acceptDownloads: true,
   });
   page = await context.newPage();
   page.on("pageerror", (e) => browserErrors.push(e.message));
-  await page.goto("http://127.0.0.1:5173");
+  await page.goto(webUrl);
   await page.waitForURL("**/login");
   check(
     "Navegación sin sesión redirige al login",
@@ -282,6 +289,27 @@ try {
     .first()
     .waitFor();
   check("Pantalla de cola administrativa con datos reales", true);
+  const queue = await http("/correos", "GET", undefined, admin);
+  const sent = queue.data.correos.find((c) => c.enviadoEn);
+  check(
+    "API SQL identifica UTC en la fecha de envio",
+    Boolean(sent?.enviadoEn.endsWith("Z")),
+  );
+  const expectedDate = new Intl.DateTimeFormat("es-DO", {
+    timeZone: "America/Santo_Domingo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "numeric",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true,
+  }).format(new Date(sent.enviadoEn));
+  await page
+    .getByRole("cell", { name: expectedDate, exact: true })
+    .first()
+    .waitFor();
+  check("React muestra envio en Santo Domingo con navegador en Tokio", true);
   await page.getByRole("button", { name: "Salir", exact: true }).click();
   await login(userEmail);
   await page.getByRole("link", { name: "Reservas", exact: true }).click();
@@ -290,9 +318,7 @@ try {
   start.setHours(12, 0, 0, 0);
   const finish = new Date(start.getTime() + 3600000);
   const local = (date) =>
-    new Date(date.getTime() - date.getTimezoneOffset() * 60000)
-      .toISOString()
-      .slice(0, 16);
+    formatInTimeZone(date, "America/Santo_Domingo", "yyyy-MM-dd'T'HH:mm");
   await page.getByLabel("Espacio", { exact: true }).selectOption({ index: 1 });
   await page.getByLabel("Inicio", { exact: true }).fill(local(start));
   await page.getByLabel("Fin", { exact: true }).fill(local(finish));

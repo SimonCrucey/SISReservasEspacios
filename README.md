@@ -18,6 +18,9 @@ Web: **http://127.0.0.1:5173**. Swagger: **http://localhost:5054/swagger**.
 Mailpit local: **http://127.0.0.1:8025**. Todos los puertos publicados son loopback.
 Si cambias APP_PORT, indica el mismo destino en `API_TARGET` antes de iniciar Vite.
 La sesión solo vive en memoria: recargar la página requiere volver a entrar.
+Los instantes se guardan y se identifican como UTC en la API. La web muestra
+fechas en `America/Santo_Domingo`; los formularios y filtros usan el calendario
+dominicano, independientemente de la zona configurada en el navegador.
 
 - [Guía de arranque y pruebas visuales](docs/guia-pruebas-web.md).
 - [Explicación del código y preguntas de defensa](docs/explicacion-frontend.md).

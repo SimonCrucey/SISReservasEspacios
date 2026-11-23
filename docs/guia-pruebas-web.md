@@ -108,7 +108,9 @@ Enviado confirma aceptación por SMTP local, no entrega a un buzón externo.
 ## Reportes
 
 En Reportes selecciona Reservas por espacio o Solicitudes por estado e indica
-inicio/fin. Las fechas locales se envían como UTC. Esperado: tabla y totales
+inicio/fin en hora dominicana (America/Santo_Domingo), enviados como UTC.
+El fin es excluido: para todo el 22/11, selecciona 22/11 00:00 y 23/11 00:00;
+no conviertas una fecha de calendario como si ya fuera UTC. Esperado: tabla y totales
 reales; Estándar solo ve sus datos y Administrador los globales.
 Reservas excluye Cancelada y suma solo las intersecciones con el periodo,
 manteniendo la precisión H-01. Para obtener un reporte con horas, consulta
@@ -179,3 +181,13 @@ El test genera contraseñas en memoria, usa correos ficticios y captura mensajes
 SMTP reales. Conserva resultados sin secretos e imágenes en
 `frontend/test-results/` (ignorado). No registra tokens ni mensajes completos.
 El auxiliar curl propio se detiene al finalizar; no elimina bases ni volúmenes.
+
+### Fechas y zona horaria
+
+Correos distingue Creado, Enviado y Último intento. Todas las pantallas muestran
+instantes en `America/Santo_Domingo`, aunque el equipo esté en UTC u otra zona.
+Por ejemplo, `2026-11-23T03:19:37Z` se muestra como 22/11/2026, 11:19:37 p. m.
+La base sigue guardando UTC; no se modifican registros para ajustar la vista.
+Una fecha de API sin zona muestra una advertencia, no una conversión adivinada.
+Los filtros y formularios de horarios se interpretan como calendario dominicano
+y se convierten a UTC una sola vez, antes de enviarlos.

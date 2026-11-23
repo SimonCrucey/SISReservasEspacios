@@ -52,9 +52,7 @@ export async function api(path, { method = "GET", body, blob = false } = {}) {
   return data;
 }
 
-export const fecha = (value) =>
-  value ? new Date(value).toLocaleString("es-DO") : "—";
-export const utc = (value) => new Date(value).toISOString();
+export { fecha, utc } from "./fechas.js";
 export const estadosReserva = {
   1: "Pendiente",
   2: "Confirmada",

@@ -50,6 +50,10 @@ export default function Reservas({ user }) {
       {action.feedback}
       <section className="card">
         <h2>Nueva reserva</h2>
+        <p className="muted">
+          Horarios de República Dominicana (America/Santo_Domingo), enviados en
+          UTC.
+        </p>
         {!admin && (
           <p className="muted">
             Necesitas el permiso ReservarEspacios aprobado. Solicítalo en
