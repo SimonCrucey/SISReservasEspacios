@@ -453,6 +453,26 @@ try {
     $null=Api GET '/api/reportes/solicitudes?inicio=2026-01-01&fin=2026-01-01' 400 $null $u
     $null=Api GET '/api/reportes/reservas?inicio=2026-01-01&fin=2026-01-01' 400 $null $u
 
+    # Administración de espacios: contratos nuevos sin cambiar el listado activo anterior.
+    $null=Api GET '/api/espacios' 401
+    $null=Api GET '/api/espacios' 403 $null $u
+    $null=Api POST '/api/espacios' 401 @{nombre='No autorizado';tipo=1}
+    $null=Api POST '/api/espacios' 403 @{nombre='No autorizado';tipo=1} $u
+    $null=Api POST '/api/espacios' 400 @{nombre=' ';tipo=1} $a
+    $administrado=Api POST '/api/espacios' 201 @{nombre='Espacio administrado P5';tipo=1} $a
+    Check 'Espacio nuevo activo con Id generado SQL' ($administrado.activo -and $administrado.id -gt 0)
+    $null=Api PUT "/api/espacios/$($administrado.id)" 403 @{nombre='No autorizado';tipo=3} $u
+    $editado=Api PUT "/api/espacios/$($administrado.id)" 200 @{nombre='Equipo editado P5';tipo=3} $a
+    Check 'Edicion SQL conserva Id y cambia datos editables' ($editado.id -eq $administrado.id -and $editado.tipo -eq 3 -and $editado.nombre -eq 'Equipo editado P5')
+    $null=Api PATCH "/api/espacios/$($administrado.id)/estado" 403 @{activo=$false} $u
+    $null=Api PATCH "/api/espacios/$($administrado.id)/estado" 400 @{} $a
+    $null=Api PATCH "/api/espacios/$($administrado.id)/estado" 200 @{activo=$false} $a
+    $null=Api POST '/api/reservas' 404 @{espacioId=$administrado.id;fechaInicio=$inicio.ToString('o');fechaFin=$fin.ToString('o')} $u
+    Check 'SQL conserva espacio inactivo sin listado publico' (@((Api GET '/api/espacios' 200 $null $a) | Where-Object { $_.id -eq $administrado.id -and !$_.activo }).Count -eq 1 -and
+        @((Api GET '/api/reservas/espacios' 200 $null $u) | Where-Object id -eq $administrado.id).Count -eq 0)
+    $null=Api PATCH "/api/espacios/$($administrado.id)/estado" 200 @{activo=$true} $a
+    Check 'Reactivacion SQL vuelve al listado activo' (@((Api GET '/api/reservas/espacios' 200 $null $u) | Where-Object id -eq $administrado.id).Count -eq 1)
+
     if(!$Local){
         # Pausar solo el despachador del proyecto aislado para controlar los intentos.
         EnvLocal 'EmailDispatcher__Enabled' 'false'
@@ -512,6 +532,7 @@ try {
         Check 'Preferencia y notificacion sobreviven down/up' ((Api GET '/api/notificaciones/preferencias' 200 $null $u).correoHabilitado -and @((Api GET '/api/notificaciones' 200 $null $u).notificaciones | Where-Object { $_.id -eq $notificacion -and $_.leidaEn }).Count -eq 1)
         Check 'Cola Fallida persiste tras down/up' (@((Api GET '/api/correos' 200 $null $a).correos | Where-Object id -eq $pendiente.id)[0].estado -eq 3)
         Check 'Reporte SQL persiste tras down/up' ((Api GET "/api/reportes/reservas$rango" 200 $null $u).totalReservas -eq 1)
+        Check 'Espacio administrado persiste tras down/up' (@((Api GET '/api/espacios' 200 $null $a) | Where-Object { $_.id -eq $administrado.id -and $_.nombre -eq 'Equipo editado P5' -and $_.tipo -eq 3 -and $_.activo }).Count -eq 1)
     }
 
     $cobertura=foreach($p in $swagger.paths.PSObject.Properties){foreach($m in $p.Value.PSObject.Properties){

@@ -482,6 +482,244 @@ try {
       })
     ).status === 200,
   );
+  // Administración de espacios: UI real, autorización HTTP y persistencia SQL.
+  await login(adminEmail);
+  await page.getByRole("link", { name: "Espacios", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Crear espacio", exact: true })
+    .click();
+  const spaceName = `Salón Web ${uid.slice(0, 8)}`;
+  const editedName = `Equipo Web ${uid.slice(0, 8)}`;
+  await page.getByLabel("Nombre del espacio", { exact: true }).fill(spaceName);
+  await page.getByLabel("Tipo de espacio", { exact: true }).selectOption("1");
+  await page
+    .getByRole("button", { name: "Guardar espacio", exact: true })
+    .click();
+  await page
+    .getByRole("status")
+    .filter({ hasText: "HTTP 201: espacio creado" })
+    .waitFor();
+  let spaces = (await http("/espacios", "GET", undefined, admin)).data;
+  const createdSpace = spaces.find((s) => s.nombre === spaceName);
+  check(
+    "Administrador crea espacio desde React y SQL lo guarda activo",
+    Boolean(createdSpace?.activo),
+  );
+  await page
+    .locator("article.space-card")
+    .filter({ hasText: spaceName })
+    .getByRole("button", { name: "Editar", exact: true })
+    .click();
+  await page.getByLabel("Nombre del espacio", { exact: true }).fill(editedName);
+  await page.getByLabel("Tipo de espacio", { exact: true }).selectOption("3");
+  await page
+    .getByRole("button", { name: "Guardar espacio", exact: true })
+    .click();
+  await page
+    .getByRole("status")
+    .filter({ hasText: "HTTP 200: espacio actualizado" })
+    .waitFor();
+  spaces = (await http("/espacios", "GET", undefined, admin)).data;
+  check(
+    "Edicion React conserva Id y guarda nombre y tipo",
+    spaces.some(
+      (s) =>
+        s.id === createdSpace.id && s.nombre === editedName && s.tipo === 3,
+    ),
+  );
+  const rowSpace = () =>
+    page.locator("article.space-card").filter({ hasText: editedName });
+  page.once("dialog", (dialog) => dialog.accept());
+  await rowSpace()
+    .getByRole("button", { name: "Desactivar", exact: true })
+    .click();
+  await page
+    .getByRole("status")
+    .filter({ hasText: "espacio desactivado" })
+    .waitFor();
+  spaces = (await http("/espacios", "GET", undefined, admin)).data;
+  check(
+    "Desactivacion React conserva el registro en SQL",
+    spaces.some((s) => s.id === createdSpace.id && !s.activo),
+  );
+  const standardNow = (
+    await http("/auth/login", "POST", {
+      email: userEmail,
+      password: `Nueva9${uid}`,
+    })
+  ).data.sessionToken;
+  check(
+    "Listado Estandar excluye el espacio inactivo",
+    !(
+      await http("/reservas/espacios", "GET", undefined, standardNow)
+    ).data.some((s) => s.id === createdSpace.id),
+  );
+  check(
+    "Espacio inactivo rechaza nuevas reservas HTTP 404",
+    (
+      await http(
+        "/reservas",
+        "POST",
+        {
+          espacioId: createdSpace.id,
+          fechaInicio: start.toISOString(),
+          fechaFin: finish.toISOString(),
+        },
+        standardNow,
+      )
+    ).status === 404,
+  );
+  const managementCases = [
+    ["/espacios", "GET", undefined],
+    ["/espacios", "POST", { nombre: "No autorizado", tipo: 1 }],
+    [
+      `/espacios/${createdSpace.id}`,
+      "PUT",
+      { nombre: "No autorizado", tipo: 1 },
+    ],
+    [`/espacios/${createdSpace.id}/estado`, "PATCH", { activo: true }],
+  ];
+  for (const [path, method, body] of managementCases) {
+    check(
+      `Espacios ${method} sin sesion HTTP 401`,
+      (await http(path, method, body)).status === 401,
+    );
+    check(
+      `Espacios ${method} Estandar HTTP 403`,
+      (await http(path, method, body, standardNow)).status === 403,
+    );
+  }
+  check(
+    "Espacios nombre vacio HTTP 400",
+    (await http("/espacios", "POST", { nombre: "  ", tipo: 1 }, admin))
+      .status === 400,
+  );
+  check(
+    "Espacios tipo invalido HTTP 400",
+    (await http("/espacios", "POST", { nombre: "Invalido", tipo: 99 }, admin))
+      .status === 400,
+  );
+  check(
+    "Estado omitido no desactiva silenciosamente HTTP 400",
+    (await http(`/espacios/${createdSpace.id}/estado`, "PATCH", {}, admin))
+      .status === 400,
+  );
+  check(
+    "Edicion de espacio inexistente HTTP 404",
+    (
+      await http(
+        "/espacios/2147483647",
+        "PUT",
+        { nombre: "Inexistente", tipo: 1 },
+        admin,
+      )
+    ).status === 404,
+  );
+  page.once("dialog", (dialog) => dialog.accept());
+  await rowSpace()
+    .getByRole("button", { name: "Activar", exact: true })
+    .click();
+  await page
+    .getByRole("status")
+    .filter({ hasText: "espacio activado" })
+    .waitFor();
+  check(
+    "Reactivacion React vuelve a habilitar el listado Estandar",
+    (await http("/reservas/espacios", "GET", undefined, standardNow)).data.some(
+      (s) => s.id === createdSpace.id,
+    ),
+  );
+  const beforeHistory = (
+    await http("/reservas/mine", "GET", undefined, standardNow)
+  ).data.find((r) => r.id === booking.id);
+  const historicalName = `Cancha historica ${uid.slice(0, 8)}`;
+  await page
+    .locator("article.space-card")
+    .filter({ hasText: "Cancha de evaluación" })
+    .getByRole("button", { name: "Editar", exact: true })
+    .click();
+  await page
+    .getByLabel("Nombre del espacio", { exact: true })
+    .fill(historicalName);
+  await page
+    .getByRole("button", { name: "Guardar espacio", exact: true })
+    .click();
+  await page
+    .getByRole("status")
+    .filter({ hasText: "espacio actualizado" })
+    .waitFor();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page
+    .locator("article.space-card")
+    .filter({ hasText: historicalName })
+    .getByRole("button", { name: "Desactivar", exact: true })
+    .click();
+  await page
+    .getByRole("status")
+    .filter({ hasText: "espacio desactivado" })
+    .waitFor();
+  const afterHistory = (
+    await http("/reservas/mine", "GET", undefined, standardNow)
+  ).data.find((r) => r.id === booking.id);
+  check(
+    "Reservas historicas intactas tras editar y desactivar su espacio",
+    JSON.stringify(beforeHistory) === JSON.stringify(afterHistory),
+  );
+  docker("restart", apiContainer);
+  let restarted = false;
+  for (let i = 0; i < 60; i++) {
+    try {
+      if ((await fetch(`${target}/swagger/v1/swagger.json`)).status === 200) {
+        restarted = true;
+        break;
+      }
+    } catch {}
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+  check("API aislada reiniciada correctamente", restarted);
+  spaces = (await http("/espacios", "GET", undefined, admin)).data;
+  check(
+    "Creacion y edicion de espacios persisten tras reiniciar API",
+    spaces.some(
+      (s) =>
+        s.id === createdSpace.id &&
+        s.nombre === editedName &&
+        s.tipo === 3 &&
+        s.activo,
+    ),
+  );
+  check(
+    "Desactivacion persiste tras reiniciar API",
+    spaces.some(
+      (s) =>
+        s.id === booking.espacioId && s.nombre === historicalName && !s.activo,
+    ),
+  );
+  check(
+    "Historial persiste tras reiniciar API",
+    JSON.stringify(
+      (await http("/reservas/mine", "GET", undefined, standardNow)).data.find(
+        (r) => r.id === booking.id,
+      ),
+    ) === JSON.stringify(beforeHistory),
+  );
+  await page.getByRole("button", { name: "Salir", exact: true }).click();
+  await page.getByRole("link", { name: "Iniciar sesión", exact: true }).click();
+  await page.getByLabel("Correo electrónico").fill(userEmail);
+  await page.getByLabel("Contraseña", { exact: true }).fill(`Nueva9${uid}`);
+  await page.getByRole("button", { name: "Entrar a mi espacio" }).click();
+  await page.getByRole("heading", { name: /^Hola,/ }).waitFor();
+  await page.getByRole("link", { name: "Espacios", exact: true }).click();
+  await page.getByRole("button", { name: new RegExp(editedName) }).waitFor();
+  check(
+    "React Estandar consulta espacios sin acciones administrativas",
+    (await page
+      .getByRole("button", { name: "Crear espacio", exact: true })
+      .count()) === 0 &&
+      (await page
+        .getByRole("button", { name: "Editar", exact: true })
+        .count()) === 0,
+  );
   check("Sin errores JavaScript en el navegador", browserErrors.length === 0);
 } catch (error) {
   process.exitCode = 1;

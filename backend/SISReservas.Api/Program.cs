@@ -55,6 +55,7 @@ builder.Services.AddScoped<PermisoService>();
 builder.Services.AddScoped<SolicitudPermisoService>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ReservaService>();
+builder.Services.AddScoped<EspacioService>();
 builder.Services.AddScoped<DocumentoService>();
 builder.Services.AddScoped<NotificacionService>();
 builder.Services.AddScoped<ReporteService>();

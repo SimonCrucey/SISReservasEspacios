@@ -79,7 +79,7 @@ export default function App() {
         ),
       )}
       <Route path="/" element={guard(<Dashboard user={user} />)} />
-      <Route path="/espacios" element={guard(<Espacios />)} />
+      <Route path="/espacios" element={guard(<Espacios user={user} />)} />
       <Route path="/reservas" element={guard(<Reservas user={user} />)} />
       <Route path="/permisos" element={guard(<Permisos user={user} />)} />
       <Route path="/notificaciones" element={guard(<Notificaciones />)} />

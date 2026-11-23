@@ -148,7 +148,7 @@ Si no existe conexión se explica que hay que revisar API y proxy.
 | `services/api.js` | fetch, Bearer, errores, formatos y enums reales |
 | `pages/Auth.jsx` | Registro, login, activación y recuperación |
 | `pages/Dashboard.jsx` | Resumen de datos propios |
-| `pages/Espacios.jsx` | Espacios, disponibilidad y planificación exterior |
+| `pages/Espacios.jsx` | Consulta y administración de espacios, disponibilidad y planificación exterior |
 | `pages/Reservas.jsx` | Creación, listado propio y transiciones existentes |
 | `pages/Permisos.jsx` | Solicitudes y resolución administrativa |
 | `pages/Notificaciones.jsx` | Bandeja, lectura y preferencias |
@@ -160,11 +160,27 @@ Si no existe conexión se explica que hay que revisar API y proxy.
 | `tests/web.mjs` | Prueba opcional en Edge y Docker aislado |
 | `mailpit.conf` y `docker-compose.web.yml` | Proxy loopback al buzón sin recrear Mailpit |
 
-## 14. Límites que vienen del backend
+## 14. Administración de espacios y límites del backend
 
-No existe un endpoint CRUD de espacios: mostramos los activos y sus detalles
-disponibles, sin inventar creación/edición. El comando de primer Administrador
-prepara una cancha si no hay espacios. No existe un listado administrativo de
+`Espacios` recibe `user` desde App y distingue el rol. El Administrador carga
+GET `/api/espacios`, incluidos inactivos. Estándar mantiene el GET anterior de
+espacios activos. `formOpen`, `editingId` y `datos` son estados normales de React:
+no hay librería de formularios. `openForm` prepara crear/editar, `save` envía
+POST o PUT y `toggle` confirma y envía PATCH con el nuevo estado activo.
+Tras el éxito, `load` recarga los datos reales de la API y useAccion muestra
+el mensaje HTTP. El formulario solo envía `nombre` y `tipo`; no inventa capacidad.
+
+En C#, `EspaciosController` exige Session y Administrador. `EspacioService`
+comprueba además el rol activo en SQL, valida nombre y enum y llama a
+`SaveChangesAsync`. EF inserta el espacio nuevo o actualiza Nombre/Tipo/Activo.
+No asigna Id ni Reservas desde el cliente: esas relaciones históricas se conservan.
+Desactivar es guardar Activo=false, no borrar. La regla de ReservaService que
+exige un espacio activo sigue rechazando nuevas reservas. No hubo cambio de
+esquema ni se añadió una operación DELETE. Esconder botones en React mejora
+la experiencia, pero la seguridad sigue aplicada en el servidor.
+
+El comando de primer Administrador todavía prepara una cancha si no hay espacios.
+No existe un listado administrativo de
 todas las reservas: el historial es propio; un Administrador puede confirmar
 por un ID que le comunique el propietario. Completar una reserva sigue siendo
 una operación interna; no se expone un botón que suplante al sistema.

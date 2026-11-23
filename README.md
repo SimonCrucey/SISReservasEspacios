@@ -3,7 +3,8 @@
 ## Web local en la rama frontend
 
 Esta rama añade una interfaz React/Vite sencilla, separada de `main` y de
-`practica-5`. No cambia los endpoints ni la autorización del backend.
+`practica-5`. Conserva los contratos existentes y añade administración de espacios
+protegida para Administradores, sin cambiar la autorización de los otros módulos.
 Inicio rápido desde la raíz (con `.env` privado ya preparado según la sección
 Contenedor):
 
@@ -196,7 +197,37 @@ Ejemplo de cuerpo. Ajusta el ID y las fechas a un espacio activo y un intervalo 
 
 El Estándar necesita ReservarEspacios aprobado para crear. Las fechas deben ser coherentes y el inicio anterior al fin. Las reservas Pendientes y Confirmadas bloquean los intervalos solapados. Los horarios adyacentes son válidos.
 
-### Máquina de estados
+### Administración de espacios (solo rama frontend)
+
+En **Espacios**, el Administrador puede crear, editar y activar/desactivar.
+El modelo solo tiene nombre, tipo y estado activo: no se añadió capacidad ni
+ninguna columna. Los espacios nuevos nacen activos. Nombre: obligatorio, hasta
+150 caracteres; Tipo: Salón=1, Cancha=2, Equipo=3.
+
+| Operación administrativa | Endpoint | Cuerpo |
+| --- | --- | --- |
+| Listar activos e inactivos | `GET /api/espacios` | — |
+| Crear | `POST /api/espacios` | `{"nombre":"Salón A","tipo":1}` |
+| Editar nombre/tipo | `PUT /api/espacios/{id}` | `{"nombre":"Salón B","tipo":1}` |
+| Activar/desactivar | `PATCH /api/espacios/{id}/estado` | `{"activo":false}` o `true` |
+
+Sin sesión: 401; Estándar: 403; datos inválidos: 400; espacio inexistente: 404.
+Crear devuelve 201; editar y cambiar estado, 200. El servicio comprueba también
+el Administrador activo, además del filtro HTTP. React recarga el listado tras
+guardar. Estándar conserva `GET /api/reservas/espacios`, solo con activos.
+Desactivar no borra el espacio ni cambia sus reservas históricas; nuevas reservas
+son rechazadas por la regla existente. No existe DELETE. EF Core guarda solo
+las propiedades editables y no acepta Id ni relaciones desde el DTO.
+No se necesita migración. La configuración UTC y la zona dominicana se conservan.
+Esta mejora sustituye la limitación de administración de espacios descrita en
+las verificaciones históricas anteriores. Validación actual: **210 pruebas .NET
+aprobadas, 0 fallidas y 0 omitidas**, build con **0 errores y 0 advertencias**,
+**10 pruebas frontend aprobadas**, compilación React correcta y **57
+verificaciones de navegador aprobadas**. La regresión SQL/SMTP aislada pasó
+**217 comprobaciones (164 HTTP), con las 42 rutas/métodos ejecutadas**.
+Se comprobó la conservación de reservas y la persistencia al reiniciar la API.
+
+### Máquina de estados de reservas
 
 Pendiente permite Confirmada o Cancelada. Confirmada permite Completada o Cancelada. Cancelada y Completada son terminales. Completar es una operación interna posterior al fin del intervalo y carece de endpoint público. Una transición inválida rechaza el cambio y conserva el estado.
 

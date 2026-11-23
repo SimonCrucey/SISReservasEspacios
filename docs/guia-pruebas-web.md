@@ -69,7 +69,48 @@ sesiones del usuario promovido; vuelve a iniciar sesión.
 Si ya existe Administrador, usa esa cuenta y su recuperación legítima por correo;
 no cambies tablas ni contraseñas directamente. Usuarios permite cambiar roles,
 desactivar/reactivar y solicitar recuperación, respetando las reglas existentes.
-No hay endpoint para crear o editar espacios adicionales: no se inventó uno.
+
+### Administrar espacios desde React
+
+1. Entra como Administrador y abre **Espacios**. Verás activos e inactivos.
+2. Pulsa **Crear espacio**. Escribe un nombre (hasta 150 caracteres) y selecciona
+   Salón, Cancha o Equipo. No hay un campo capacidad en el modelo actual.
+3. Pulsa **Guardar espacio**. Esperado: HTTP 201, nuevo ID y tarjeta activa.
+4. Pulsa **Editar** en una tarjeta, cambia nombre/tipo y guarda. Esperado:
+   HTTP 200 y el mismo ID. El formulario no modifica relaciones ni reactiva
+   automáticamente un espacio inactivo.
+5. Pulsa **Desactivar** y confirma. Esperado: HTTP 200; la tarjeta queda Inactiva
+   y sigue visible para el Administrador. Sus reservas históricas se conservan.
+6. Entra como Estándar: el espacio inactivo no aparece y no hay botones de
+   creación, edición o activación. Una petición directa de administración
+   devuelve HTTP 403; sin sesión, HTTP 401.
+7. Pulsa **Activar** como Administrador. Esperado: HTTP 200; el espacio vuelve
+   a estar disponible en el listado activo. Las reservas aún deben cumplir
+   fechas, permiso y ausencia de solapamientos.
+
+React usa GET/POST `/api/espacios`, PUT `/api/espacios/{id}` y PATCH
+`/api/espacios/{id}/estado`. El listado Estándar conserva su ruta anterior
+`/api/reservas/espacios`. La desactivación nunca usa DELETE.
+Para comprobar persistencia, anota el ID y reinicia únicamente la API:
+
+```powershell
+docker compose restart api
+```
+
+Actualiza Espacios o vuelve a entrar: nombre, tipo y estado deben conservarse.
+Para cargar estos nuevos endpoints tras cambiar código, desde la raíz ejecuta:
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.web.yml up -d --build api
+```
+
+No se requieren migraciones nuevas ni cambios manuales en SQL.
+La creación, edición, desactivación y reactivación se comprobaron realmente desde
+React con SQL Server aislado, incluidas las reservas históricas y el reinicio de
+la API. La validación actual pasó 210 pruebas .NET, 10 pruebas frontend y 57
+verificaciones web, sin fallos. La regresión SQL/SMTP pasó 217 comprobaciones
+(164 HTTP, 42 rutas/métodos). Los datos ficticios y evidencias quedaron aislados;
+no se hicieron escrituras de prueba en la base principal.
 
 ## Permisos y reservas
 
