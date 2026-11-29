@@ -105,6 +105,12 @@ namespace SISReservas.Api.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<DateTimeOffset>("SubidoEn")
                         .HasColumnType("datetimeoffset");
 
@@ -184,6 +190,50 @@ namespace SISReservas.Api.Migrations
                     b.HasIndex("UsuarioId", "LeidaEn", "CreadaEn");
 
                     b.ToTable("Notificaciones");
+                });
+
+            modelBuilder.Entity("SISReservas.Api.Models.RegistroAuditoria", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Accion")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Entidad")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<Guid>("EntidadId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("FechaUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ValorAnterior")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ValorNuevo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FechaUtc");
+
+                    b.HasIndex("ActorId", "FechaUtc");
+
+                    b.HasIndex("Entidad", "FechaUtc");
+
+                    b.ToTable("RegistrosAuditoria");
                 });
 
             modelBuilder.Entity("SISReservas.Api.Models.Reserva", b =>
@@ -325,6 +375,18 @@ namespace SISReservas.Api.Migrations
                     b.Property<DateTime>("ExpiraEn")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("IniciadoPorAdministrador")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid?>("IniciadorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<string>("Tipo")
                         .IsRequired()
                         .HasMaxLength(40)
@@ -384,6 +446,9 @@ namespace SISReservas.Api.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
+                    b.Property<DateTime?>("PasswordActualizadaEn")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -392,6 +457,12 @@ namespace SISReservas.Api.Migrations
                         .IsRequired()
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
 
                     b.HasKey("Id");
 
@@ -451,6 +522,15 @@ namespace SISReservas.Api.Migrations
                     b.HasOne("SISReservas.Api.Models.Usuario", null)
                         .WithMany()
                         .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SISReservas.Api.Models.RegistroAuditoria", b =>
+                {
+                    b.HasOne("SISReservas.Api.Models.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("ActorId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

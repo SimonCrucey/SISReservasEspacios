@@ -57,6 +57,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<DocumentoService>();
 builder.Services.AddScoped<NotificacionService>();
 builder.Services.AddScoped<ReporteService>();
+builder.Services.AddScoped<AuditoriaService>();
 SISReservas.Api.Hosting.BusinessModule.Register(builder.Services);
 
 var app = builder.Build();
@@ -89,6 +90,9 @@ if (adminArgument >= 0)
     if (usuario is null) throw new InvalidOperationException("Primero registra y activa la cuenta por correo.");
     if (await db.Usuarios.AnyAsync(u => u.Rol == SISReservas.Api.Models.Enums.Rol.Administrador))
         throw new InvalidOperationException("Ya existe un Administrador. Usa la administración de usuarios.");
+    scope.ServiceProvider.GetRequiredService<AuditoriaService>().Preparar(usuario.Id, "CambiarRol", "Usuario", usuario.Id,
+        new { rol = usuario.Rol.ToString() },
+        new { rol = "Administrador", origen = "AprovisionamientoCLI", cuentaDesignadaId = usuario.Id });
     usuario.Rol = SISReservas.Api.Models.Enums.Rol.Administrador;
     await SISReservas.Api.Hosting.BusinessModule.InitializeAsync(db);
     await scope.ServiceProvider.GetRequiredService<SessionService>().RevokeAllForUserAsync(usuario.Id);

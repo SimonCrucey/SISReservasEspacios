@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using SISReservas.Api.Models;
 
 namespace SISReservas.Api.Data;
@@ -8,6 +8,24 @@ public partial class SISReservasDbContext : DbContext
     public SISReservasDbContext(DbContextOptions<SISReservasDbContext> options)
         : base(options)
     {
+    }
+
+    public DbSet<RegistroAuditoria> RegistrosAuditoria => Set<RegistroAuditoria>();
+
+    private void ProtegerAuditoria()
+    {
+        if (ChangeTracker.Entries<RegistroAuditoria>().Any(e => e.State is EntityState.Modified or EntityState.Deleted))
+            throw new InvalidOperationException("El historial de auditoría es inmutable.");
+    }
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        ProtegerAuditoria();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        ProtegerAuditoria();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
     }
 
     public DbSet<Usuario> Usuarios => Set<Usuario>();
@@ -25,6 +43,21 @@ public partial class SISReservasDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
         ConfigurarReservas(modelBuilder);
+        modelBuilder.Entity<Usuario>().Property(u => u.RowVersion).IsRowVersion();
+        modelBuilder.Entity<TokenAcceso>().Property(t => t.RowVersion).IsRowVersion();
+        modelBuilder.Entity<Documento>().Property(d => d.RowVersion).IsRowVersion();
+        modelBuilder.Entity<RegistroAuditoria>(entity =>
+        {
+            entity.HasKey(a => a.Id);
+            entity.Property(a => a.Accion).HasMaxLength(80).IsRequired();
+            entity.Property(a => a.Entidad).HasMaxLength(40).IsRequired();
+            entity.Property(a => a.ValorAnterior).IsRequired();
+            entity.Property(a => a.ValorNuevo).IsRequired();
+            entity.HasIndex(a => new { a.ActorId, a.FechaUtc });
+            entity.HasIndex(a => new { a.Entidad, a.FechaUtc });
+            entity.HasIndex(a => a.FechaUtc);
+            entity.HasOne<Usuario>().WithMany().HasForeignKey(a => a.ActorId).OnDelete(DeleteBehavior.Restrict);
+        });
         modelBuilder.Entity<Usuario>().Property(u => u.CorreoNotificacionesHabilitado).HasDefaultValue(true);
         modelBuilder.Entity<Notificacion>(entity =>
         {

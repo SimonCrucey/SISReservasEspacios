@@ -1,4 +1,4 @@
-﻿param([switch]$Local, [string]$MailpitPath, [int]$Puerto = 15094, [int]$PuertoCorreo = 18094, [int]$PuertoSmtp = 11094, [switch]$ProbarWeatherReal, [string]$SubredDocker, [switch]$CoreOnly, [switch]$SoloFunciones)
+param([switch]$Local, [string]$MailpitPath, [int]$Puerto = 15094, [int]$PuertoCorreo = 18094, [int]$PuertoSmtp = 11094, [switch]$ProbarWeatherReal, [string]$SubredDocker, [switch]$CoreOnly, [switch]$SoloFunciones, [switch]$Auditoria)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Net.Http
 $handler = [Net.Http.HttpClientHandler]::new()
@@ -6,6 +6,7 @@ $handler.UseProxy = $false # Todas las peticiones del script van a loopback.
 $http = [Net.Http.HttpClient]::new($handler)
 $http.Timeout = [TimeSpan]::FromSeconds(30)
 $raiz = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
+$migracionesEsperadas = @(Get-ChildItem "$raiz/backend/SISReservas.Api/Migrations" -Filter '*.cs' | Where-Object {$_.Name -match '^\d{14}_[^.]+\.cs$'}).Count
 $id = [guid]::NewGuid().ToString('N')
 $proyecto = "sisp5-$id"
 $base = "SISReservas_P5_$id"
@@ -115,7 +116,7 @@ function ProbarArranqueSql {
         foreach($trabajo in $trabajos){if($trabajo.State -eq 'Running'){Stop-Job $trabajo};Remove-Job $trabajo}
     }
     $sql='exec /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$MSSQL_SA_PASSWORD" -C -d "$1" -Q "SET NOCOUNT ON; SELECT COUNT(*) FROM __EFMigrationsHistory;" -h -1 -W -b'
-    Check 'Catalogo nuevo contiene las siete migraciones' ((Compose @('exec','-T','sqlserver','sh','-c',$sql,'sh',$catalogo)) -match '^\s*7')
+    Check 'Catalogo nuevo contiene las migraciones versionadas' ([int](Compose @('exec','-T','sqlserver','sh','-c',$sql,'sh',$catalogo)) -eq $migracionesEsperadas)
     $invalida=$conexion.Replace("Password=$claveDemo;","Password=$([guid]::NewGuid().ToString('N'));")
     $reloj=[Diagnostics.Stopwatch]::StartNew()
     $r=EjecutarProceso 'docker' ($prefijo+@('exec','-T','-e',"ConnectionStrings__DefaultConnection=$invalida",'api','dotnet','SISReservas.Api.dll','--procesar-correos')) '' 'sql-permanente' -DevolverResultado
@@ -262,6 +263,47 @@ function ProbarFalloReporte([string]$token,[string]$ruta,[string]$tabla){
         Remove-Job $trabajo
     }
 }
+function ProbarAuditoria([string]$admin,[string]$estandar,[switch]$SoloCore) {
+    $null=Api GET '/api/auditoria' 401
+    $null=Api GET '/api/auditoria' 403 $null $estandar
+    $null=Api GET '/api/auditoria?desde=2026-11-29&hasta=2026-11-28' 400 $null $admin
+    $null=Api GET '/api/auditoria?entidad=Inexistente' 400 $null $admin
+    $null=Api GET '/api/auditoria?desde=no-es-fecha' 400 $null $admin
+    $null=Api GET '/api/auditoria?usuarioId=no-es-guid' 400 $null $admin
+    $null=Api GET '/api/auditoria?pagina=0' 400 $null $admin
+    if(!$SoloCore){
+        # Cambio real, no repetir el rol actual del usuario.
+        $null=Api PUT "/api/users/$otro/role" 204 @{rol=1} $admin
+        $null=Api PUT "/api/users/$otro/role" 204 @{rol=2} $admin
+    }
+    $pagina=Api GET '/api/auditoria?tamanoPagina=100' 200 $null $admin
+    $acciones=@($pagina.registros.accion)
+    foreach($accion in @('AprobarSolicitud','RechazarSolicitud','SubirDocumento','DesactivarUsuario','ReactivarUsuario','RestablecerPassword')){
+        Check "A4 evento HTTP $accion" ($acciones -contains $accion)
+    }
+    if(!$SoloCore){foreach($accion in @('EliminarDocumento','CambiarRol','IniciarRestablecimiento')){Check "A4 evento HTTP $accion" ($acciones -contains $accion)}}
+    foreach($fila in $pagina.registros){
+        Check 'A4 registro completo UTC y valores distintos' ([bool]$fila.id -and [bool]$fila.actorId -and [bool]$fila.accion -and [bool]$fila.entidad -and [bool]$fila.entidadId -and $fila.fechaUtc -match 'Z$' -and [bool]$fila.valorAnterior -and [bool]$fila.valorNuevo -and $fila.valorAnterior -ne $fila.valorNuevo)
+        Check 'A4 snapshots no incluyen credenciales ni codigos' ($fila.valorAnterior -notmatch 'PasswordHash|TokenHash|sessionToken' -and $fila.valorNuevo -notmatch 'PasswordHash|TokenHash|sessionToken' -and !$fila.valorNuevo.Contains($clave) -and !$fila.valorNuevo.Contains($nueva))
+    }
+    $actor=$pagina.registros[0].actorId
+    $propias=Api GET "/api/auditoria?usuarioId=$actor&tamanoPagina=100" 200 $null $admin
+    Check 'A4 filtro actor' (@($propias.registros|Where-Object actorId -ne $actor).Count -eq 0 -and $propias.total -gt 0)
+    $docs=Api GET '/api/auditoria?entidad=Documento&tamanoPagina=100' 200 $null $admin
+    Check 'A4 filtro entidad con resultados distintos' ($docs.total -gt 0 -and $docs.total -lt $pagina.total -and @($docs.registros|Where-Object entidad -ne 'Documento').Count -eq 0)
+    $hoy=[DateTime]::UtcNow.ToString('yyyy-MM-dd')
+    $dia=Api GET "/api/auditoria?desde=$hoy&hasta=$hoy&tamanoPagina=100" 200 $null $admin
+    Check 'A4 fecha final incluye dia completo' ($dia.total -eq $pagina.total)
+    $vacio=Api GET '/api/auditoria?desde=2000-01-01&hasta=2000-01-01' 200 $null $admin
+    Check 'A4 rango sin datos' ($vacio.total -eq 0)
+    $idRegistro=$pagina.registros[0].id
+    $null=Api DELETE "/api/auditoria/$idRegistro" 404 $null $admin
+    $null=Api PUT "/api/auditoria/$idRegistro" 404 @{} $admin
+    $previo=$pagina.total
+    $null=Compose @('down');$null=Compose @('up','-d');EsperarApi
+    $persistidas=Api GET '/api/auditoria?tamanoPagina=100' 200 $null $admin
+    Check 'A4 auditoria persiste tras down up sin borrar volumen' ($persistidas.total -eq $previo -and @($persistidas.registros|Where-Object id -eq $idRegistro).Count -eq 1)
+}
 if($SoloFunciones){return}
 try {
     if(!$Local){
@@ -407,11 +449,12 @@ try {
         $null=Api POST '/api/passwords/reset' 400 @{token=$codigo;nuevaPassword=$nueva}
         $null=Api GET '/api/auth/me' 401 $null $u
         $u=(Api POST '/api/auth/login' 200 @{email=$cuentas.uno.Email;password=$nueva}).sessionToken
-        Check 'H-03 Core conserva siete migraciones históricas' ((SqlLectura 'SELECT COUNT(*) FROM __EFMigrationsHistory;') -match '^7$')
+        Check 'H-03 Core conserva las migraciones versionadas' ([int](SqlLectura 'SELECT COUNT(*) FROM __EFMigrationsHistory;') -eq $migracionesEsperadas)
         $null=Compose @('down');$null=Compose @('up','-d');EsperarApi
         Check 'H-03 Core documento persiste idéntico tras down up' ((Api GET "/api/documentos/$($doc.id)/descargar" 200 $null $u) -ceq $contenido)
         Check 'H-03 Core preferencias persisten' (!(Api GET '/api/notificaciones/preferencias' 200 $null $u).correoHabilitado)
         Check 'H-03 Core reporte persiste' ((Api GET "/api/reportes/solicitudes$rangoCore" 200 $null $u).total -eq 1)
+        if($Auditoria){ProbarAuditoria $a $u -SoloCore}
         Write-Host "CoreOnly real validado. Evidencia: $evidencia"
         return
     }
@@ -491,7 +534,7 @@ try {
     for($i=0;$i -lt 5;$i++){$null=Api POST '/api/auth/login' 401 @{email=$cuentas.bloqueo.Email;password='Incorrecta123'}}
     $bloqueo=Api POST '/api/auth/login' 200 @{email=$cuentas.bloqueo.Email;password=$clave}
     Check 'Bloqueo sin sesión' ([string]::IsNullOrEmpty($bloqueo.sessionToken))
-    Check 'Siete migraciones SQL' ((SqlLectura 'SELECT COUNT(*) FROM __EFMigrationsHistory;') -match '^7')
+    Check 'Migraciones SQL del codigo actual' ([int](SqlLectura 'SELECT COUNT(*) FROM __EFMigrationsHistory;') -eq $migracionesEsperadas)
 
     # Práctica 5: cuentas ficticias activadas por SMTP y SQL del proyecto aislado.
     $a=(Api POST '/api/auth/login' 200 @{email=$cuentas.admin.Email;password=$clave}).sessionToken
@@ -655,6 +698,8 @@ try {
             Check "Ciclo ${ciclo}: documento persiste" ((Api GET "/api/documentos/$($persistente.id)/descargar" 200 $null $u) -ceq [Convert]::ToBase64String([IO.File]::ReadAllBytes($archivo)))
         }
     }
+
+    if($Auditoria){ProbarAuditoria $a $u}
 
     $cobertura=foreach($p in $swagger.paths.PSObject.Properties){foreach($m in $p.Value.PSObject.Properties){
         $patron='^'+(($p.Name -split '/' | ForEach-Object {

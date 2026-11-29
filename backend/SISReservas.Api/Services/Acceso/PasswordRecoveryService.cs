@@ -52,6 +52,7 @@ public class PasswordRecoveryService
             UsuarioId = usuario.Id,
             TokenHash = tokenHash,
             Tipo = TipoToken.RecuperacionPassword,
+            IniciadorId = usuario.Id,
             ExpiraEn = DateTime.UtcNow.AddMinutes(TokenExpirationMinutes),
             Usado = false
         };
@@ -112,10 +113,14 @@ public class PasswordRecoveryService
             nuevaPassword);
 
         token.Usado = true;
-
+        var anterior = usuario.PasswordActualizadaEn;
+        usuario.PasswordActualizadaEn = DateTime.UtcNow;
+        new AuditoriaService(_db).Preparar(usuario.Id, "RestablecerPassword", "Usuario", usuario.Id,
+            new { passwordActualizadaEn = anterior },
+            new { passwordActualizadaEn = usuario.PasswordActualizadaEn, iniciadorId = token.IniciadorId,
+                origen = token.IniciadorId is null ? "HistoricoNoRegistrado" : token.IniciadoPorAdministrador ? "Administrador" : "Propio", completadoPorId = usuario.Id });
+        await _sessionService.PrepararRevocacionAsync(usuario.Id);
         await _db.SaveChangesAsync();
-
-        await _sessionService.RevokeAllForUserAsync(usuario.Id);
 
         return true;
     }
@@ -157,15 +162,20 @@ public class PasswordRecoveryService
             usuario,
             nuevaPassword);
 
+        var anterior = usuario.PasswordActualizadaEn;
+        usuario.PasswordActualizadaEn = DateTime.UtcNow;
+        new AuditoriaService(_db).Preparar(usuario.Id, "CambiarPassword", "Usuario", usuario.Id,
+            new { passwordActualizadaEn = anterior }, new { passwordActualizadaEn = usuario.PasswordActualizadaEn, origen = "Propio" });
+        await _sessionService.PrepararRevocacionAsync(usuario.Id);
         await _db.SaveChangesAsync();
-
-        await _sessionService.RevokeAllForUserAsync(usuario.Id);
 
         return true;
     }
 
-    public async Task<bool> ForcePasswordResetAsync(Guid usuarioId)
+    public async Task<bool> ForcePasswordResetAsync(Guid usuarioId, Guid administradorId)
     {
+        var auditoria = new AuditoriaService(_db);
+        await auditoria.ExigirAdministradorAsync(administradorId);
         var usuario = await _db.Usuarios
             .FirstOrDefaultAsync(u => u.Id == usuarioId);
 
@@ -182,13 +192,16 @@ public class PasswordRecoveryService
             UsuarioId = usuario.Id,
             TokenHash = tokenHash,
             Tipo = TipoToken.RecuperacionPassword,
+            IniciadorId = administradorId,
+            IniciadoPorAdministrador = true,
             ExpiraEn = DateTime.UtcNow.AddMinutes(TokenExpirationMinutes),
             Usado = false
         };
 
         _db.TokensAcceso.Add(token);
 
-        await _db.SaveChangesAsync();
+        auditoria.Preparar(administradorId, "IniciarRestablecimiento", "TokenAcceso", token.Id,
+            new { existe = false }, new { existe = true, usuarioId, iniciadorId = administradorId, token.ExpiraEn, token.Usado });
 
         var asunto = "Restablecimiento de contraseña";
 

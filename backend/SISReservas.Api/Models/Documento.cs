@@ -2,6 +2,8 @@ namespace SISReservas.Api.Models;
 
 public class Documento
 {
+    public byte[] RowVersion { get; set; } = [];
+
     public Guid Id { get; set; }
     public required string NombreOriginal { get; set; }
     public required string NombreInterno { get; set; }

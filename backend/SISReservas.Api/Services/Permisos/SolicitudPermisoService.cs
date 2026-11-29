@@ -138,6 +138,7 @@ public class SolicitudPermisoService
         catch (DbUpdateException)
         {
             _notificaciones.DescartarPendientes();
+            new AuditoriaService(_db).DescartarPendientes();
             _db.Entry(solicitud).State = EntityState.Detached;
 
             return ResultadoSolicitudPermiso<SolicitudPermisoResponseDto>
@@ -342,6 +343,9 @@ public class SolicitudPermisoService
         }
 
         solicitud.AplicadaEn = DateTime.UtcNow;
+        new AuditoriaService(_db).Preparar(resolutorId, "AprobarSolicitud", "SolicitudPermiso", solicitud.Id,
+            new { estado = estadoOriginal.ToString(), resueltaPorId = resueltaPorIdOriginal, resueltaEn = resueltaEnOriginal },
+            new { estado = solicitud.Estado.ToString(), resueltaPorId = solicitud.ResueltaPorId, resueltaEn = solicitud.ResueltaEn, aplicadaEn = solicitud.AplicadaEn });
         await _notificaciones.PrepararAsync([solicitud.SolicitanteId], "Solicitud aprobada", $"La solicitud {solicitud.Id} fue aprobada y el permiso aplicado.");
 
         try
@@ -351,6 +355,7 @@ public class SolicitudPermisoService
         catch (DbUpdateConcurrencyException)
         {
             _notificaciones.DescartarPendientes();
+            new AuditoriaService(_db).DescartarPendientes();
             RestaurarSolicitud(
                 solicitud,
                 estadoOriginal,
@@ -369,6 +374,7 @@ public class SolicitudPermisoService
         catch (DbUpdateException exception)
         {
             _notificaciones.DescartarPendientes();
+            new AuditoriaService(_db).DescartarPendientes();
             RestaurarSolicitud(
                 solicitud,
                 estadoOriginal,
@@ -488,6 +494,9 @@ public class SolicitudPermisoService
         solicitud.ResueltaPorId = resolutorId;
         solicitud.ResueltaEn = DateTime.UtcNow;
         solicitud.MotivoRechazo = motivo;
+        new AuditoriaService(_db).Preparar(resolutorId, "RechazarSolicitud", "SolicitudPermiso", solicitud.Id,
+            new { estado = estadoOriginal.ToString(), resueltaPorId = resueltaPorIdOriginal, resueltaEn = resueltaEnOriginal },
+            new { estado = solicitud.Estado.ToString(), resueltaPorId = solicitud.ResueltaPorId, resueltaEn = solicitud.ResueltaEn });
         await _notificaciones.PrepararAsync([solicitud.SolicitanteId], "Solicitud rechazada", $"La solicitud {solicitud.Id} fue rechazada. Motivo: {motivo}");
 
         try
@@ -497,6 +506,7 @@ public class SolicitudPermisoService
         catch (DbUpdateConcurrencyException)
         {
             _notificaciones.DescartarPendientes();
+            new AuditoriaService(_db).DescartarPendientes();
             RestaurarSolicitud(
                 solicitud,
                 estadoOriginal,
@@ -513,6 +523,7 @@ public class SolicitudPermisoService
         catch (DbUpdateException)
         {
             _notificaciones.DescartarPendientes();
+            new AuditoriaService(_db).DescartarPendientes();
             RestaurarSolicitud(
                 solicitud,
                 estadoOriginal,

@@ -1,14 +1,18 @@
-﻿using SISReservas.Api.Models.Enums;
+using SISReservas.Api.Models.Enums;
 
 namespace SISReservas.Api.Models;
 
 public partial class Usuario
 {
+    public byte[] RowVersion { get; set; } = [];
+
     public Guid Id { get; set; } = Guid.NewGuid();
 
     public string Nombre { get; set; } = string.Empty;
 
     public string Email { get; set; } = string.Empty;
+
+    public DateTime? PasswordActualizadaEn { get; set; }
 
     public string PasswordHash { get; set; } = string.Empty;
 

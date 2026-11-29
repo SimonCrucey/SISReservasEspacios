@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SISReservas.Api.DTOs.Users;
 using SISReservas.Api.Models.Enums;
@@ -54,6 +54,8 @@ public class UsersController : ControllerBase
         Guid id,
         [FromBody] ChangeUserRoleDto request)
     {
+        if (!Enum.IsDefined(request.Rol)) return BadRequest("Rol inválido.");
+
         var currentUserId = GetCurrentUserId();
 
         if (currentUserId == id && request.Rol != Rol.Administrador)
@@ -61,7 +63,8 @@ public class UsersController : ControllerBase
 
         var result = await _userAdministrationService.ChangeRoleAsync(
             id,
-            request.Rol);
+            request.Rol,
+            currentUserId ?? throw new UnauthorizedAccessException());
 
         if (!result)
             return NotFound();
@@ -78,7 +81,7 @@ public class UsersController : ControllerBase
         if (currentUserId == id)
             return BadRequest("No puedes desactivar tu propio usuario.");
 
-        var result = await _userAdministrationService.DeactivateAsync(id);
+        var result = await _userAdministrationService.DeactivateAsync(id, currentUserId ?? throw new UnauthorizedAccessException());
 
         if (!result)
             return NotFound();
@@ -90,7 +93,7 @@ public class UsersController : ControllerBase
     [HttpPost("{id:guid}/activate")]
     public async Task<IActionResult> Activate(Guid id)
     {
-        var result = await _userAdministrationService.ActivateAsync(id);
+        var result = await _userAdministrationService.ActivateAsync(id, GetCurrentUserId() ?? throw new UnauthorizedAccessException());
 
         if (!result)
             return NotFound();

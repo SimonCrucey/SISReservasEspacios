@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SISReservas.Api.DTOs.Passwords;
@@ -81,7 +81,7 @@ public class PasswordsController : ControllerBase
     public async Task<IActionResult> ForcePasswordReset(Guid id)
     {
         var result = await _passwordRecoveryService
-            .ForcePasswordResetAsync(id);
+            .ForcePasswordResetAsync(id, GetCurrentUserId() ?? throw new UnauthorizedAccessException());
 
         if (!result)
         {

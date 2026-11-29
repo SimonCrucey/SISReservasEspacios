@@ -36,7 +36,8 @@ try {
         }else{
             if($resultado.Codigo -ne 0 -or !$datos.Passed -or !$datos.BothSucceeded -or $datos.FirstTicks -ne $datos.FinalTicks){throw 'GREEN SQL no demostrado.'}
         }
-        if($datos.Migrations -ne 7){throw 'No se verificaron siete migraciones.'}
+        $esperadas=@(Get-ChildItem "$snapshot/backend/SISReservas.Api/Migrations" -Filter '*.cs' | Where-Object {$_.Name -match '^\d{14}_[^.]+\.cs$'}).Count
+        if($datos.Migrations -ne $esperadas){throw 'No se verificaron las migraciones de esa referencia.'}
         $casos.Add([pscustomobject]@{Version=$tipo;Commit=$commit;Resultado=$datos;ExitCode=$resultado.Codigo})
         Write-Host "H-01 SQL $tipo`: Passed=$($datos.Passed); ambas operaciones=$($datos.BothSucceeded); primera fecha conservada=$($datos.FirstTicks -eq $datos.FinalTicks)"
     }

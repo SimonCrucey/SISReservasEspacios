@@ -59,11 +59,14 @@ public class DocumentoService(
             }
 
             db.Documentos.Add(documento);
+            new AuditoriaService(db).Preparar(usuarioId, "SubirDocumento", "Documento", documento.Id,
+                new { existe = false }, new { existe = true, documento.NombreOriginal, documento.Mime, documento.Tamano, documento.UsuarioId, eliminado = false });
             await db.SaveChangesAsync(ct);
         }
         catch
         {
             db.Entry(documento).State = EntityState.Detached;
+            new AuditoriaService(db).DescartarPendientes();
             if (creado)
             {
                 try
@@ -111,7 +114,10 @@ public class DocumentoService(
         var documento = await Visibles(usuarioId, administrador).SingleOrDefaultAsync(d => d.Id == id, ct);
         if (documento is null) return false;
 
+        var anterior = documento.EliminadoEn;
         documento.EliminadoEn = reloj.GetUtcNow();
+        new AuditoriaService(db).Preparar(usuarioId, "EliminarDocumento", "Documento", documento.Id,
+            new { eliminadoEn = anterior }, new { eliminadoEn = documento.EliminadoEn });
         await db.SaveChangesAsync(ct);
         return true;
     }
