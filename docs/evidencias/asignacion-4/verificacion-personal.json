@@ -1,0 +1,34 @@
+{
+  "fechaIncorporacion": "2026-11-29",
+  "realizadaPor": "Estudiante, confirmado en su mensaje",
+  "prueba": "SISReservas.Api.Tests.AuditoriaTests.CambioRolInvalido_Devuelve400SinModificarNiAuditar",
+  "completo": true,
+  "fuentesOriginalesIntactas": true,
+  "TRXVerificados": true,
+  "fuentesControllerYPruebaCoincidenConActuales": true,
+  "etapas": [
+    {
+      "etapa": "GREEN-inicial",
+      "resultado": "Passed",
+      "exitCode": 0,
+      "pruebas": 1,
+      "inicio": "2026-11-29T09:07:59.9374780-04:00"
+    },
+    {
+      "etapa": "RED-sin-guard",
+      "resultado": "Failed",
+      "exitCode": 1,
+      "pruebas": 1,
+      "inicio": "2026-11-29T09:08:06.8586322-04:00"
+    },
+    {
+      "etapa": "GREEN-restaurado",
+      "resultado": "Passed",
+      "exitCode": 0,
+      "pruebas": 1,
+      "inicio": "2026-11-29T09:08:13.5016160-04:00"
+    }
+  ],
+  "errorEsperado": "System.ArgumentException: Rol inválido.",
+  "privacidad": "Se omiten rutas personales, trazas y contenido de fuentes; solo resultado, identificador de prueba y fechas."
+}

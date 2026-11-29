@@ -1,0 +1,27 @@
+{
+  "origen": "SELECT de solo lectura, catalogo nuevo del verificador SQL de auditoria del 2026-11-29",
+  "datos": "Registro realmente persistido por DocumentoService en SQL Server; datos exclusivamente ficticios",
+  "registro": {
+    "Id": "21FF88FA-66F1-41FC-86A1-60963ACDDD4A",
+    "ActorId": "02F9E1A8-4B0D-4F5A-9142-83AAD7DE47FF",
+    "Accion": "SubirDocumento",
+    "Entidad": "Documento",
+    "EntidadId": "0BE27E86-2D41-4EB3-80BF-EF46C7DC7AEF",
+    "FechaUtc": "2026-11-29T13:13:21.3893095Z",
+    "ValorAnterior": "{\"existe\":false}",
+    "ValorNuevo": "{\"existe\":true,\"NombreOriginal\":\"sintetico.txt\",\"Mime\":\"text/plain\",\"Tamano\":3,\"UsuarioId\":\"02f9e1a8-4b0d-4f5a-9142-83aad7de47ff\",\"eliminado\":false}"
+  },
+  "gitComparado": {
+    "commit": "5a731301bdaf27900d6eff5ad53638031acae32d",
+    "autor": "Simon Crucey",
+    "fechaAutor": "2026-11-27T10:33:48-04:00",
+    "mensaje": "docs: corregir instrucciones de entrega de asignacion-3",
+    "archivo": "README.md",
+    "lineasAgregadas": 5,
+    "lineasEliminadas": 9,
+    "fragmentoDiff": [
+      "-git checkout entrega-asignacion-3",
+      "+git checkout asignacion-3"
+    ]
+  }
+}

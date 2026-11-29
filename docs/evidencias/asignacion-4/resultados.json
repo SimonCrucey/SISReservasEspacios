@@ -1,0 +1,153 @@
+{
+  "fecha": "2026-11-28",
+  "rama": "asignacion-4-tree",
+  "base": "5a731301bdaf27900d6eff5ad53638031acae32d",
+  "estado": "Version candidata local organizada en commits; sin etiqueta de entrega ni publicacion",
+  "build": {
+    "errores": 0,
+    "advertencias": 0
+  },
+  "xunitFinal": {
+    "aprobadas": 235,
+    "fallidas": 0,
+    "omitidas": 0,
+    "casosNuevosAuditoria": 21
+  },
+  "sqlReal": {
+    "aprobadas": 22,
+    "fallidas": 0,
+    "migraciones": 8,
+    "comprobaciones": [
+      "Catalogo nuevo e inequivoco",
+      "Ocho migraciones, siete historicas intactas",
+      "Documento nuevo y auditoria comparten ID real persistido",
+      "Eliminacion logica auditada conserva archivo",
+      "Fallo SQL de auditoria rechazado 4",
+      "Rollback de rol y revocacion",
+      "Fallo SQL de auditoria rechazado 6",
+      "Rollback de documento y archivo nuevo",
+      "Resolucion devuelve fallo controlado",
+      "Rollback solicitud, concesion, correo y auditoria",
+      "Fallo SQL de auditoria rechazado 10",
+      "Rollback password, fecha, consumo de codigo y sesiones",
+      "Concurrencia de password consume codigo una vez",
+      "Una sola auditoria de password concurrente",
+      "Concurrencia SQL: exactamente una resolucion exitosa",
+      "Una sola auditoria de resolucion bajo concurrencia",
+      "Concurrencia documentos detecta conflicto",
+      "Sin auditoria duplicada al eliminar",
+      "Filtro SQL incluye dia final completo",
+      "Filtro SQL usuario",
+      "Filtro SQL entidad",
+      "Historial persiste al reabrir contexto"
+    ]
+  },
+  "integracionCompleta": {
+    "aprobadas": 309,
+    "fallidas": 0,
+    "peticionesHTTP": 190,
+    "rutasMetodos": 39,
+    "ciclosPersistenciaAnteriores": 5,
+    "persistenciaAuditoriaDownUp": true,
+    "seisFrentes": true
+  },
+  "coreOnly": {
+    "aprobadas": 127,
+    "fallidas": 0,
+    "peticionesHTTP": 77,
+    "hostReal": true,
+    "sinTiposReservas": true,
+    "persistenciaAuditoriaDownUp": true
+  },
+  "errorRealDetectado": {
+    "prueba": "IndependenciaCoreTests.H03_SeparacionDeReservas_NoCambiaModeloDeMigraciones",
+    "resultadoInicial": {
+      "aprobadas": 229,
+      "fallidas": 1,
+      "omitidas": 0
+    },
+    "mensaje": "Assert.False() Failure; Expected: False; Actual: True",
+    "causaObservada": "Primera migracion no incluyo RowVersion del modelo actual",
+    "correccion": "Regeneracion limpia solo de migracion nueva no aplicada; prueba existente intacta",
+    "resultadoTrasRegenerar": {
+      "aprobadas": 230,
+      "fallidas": 0,
+      "omitidas": 0
+    }
+  },
+  "limites": [
+    "SMTP recibido en Mailpit, no buzones externos",
+    "WeatherAPI externa no repetida",
+    "Los recorridos HTTP cubren codigos nuevos; compatibilidad de codigos historicos sin iniciador verificada por xUnit",
+    "No se promete transaccion distribuida SQL/sistema de archivos",
+    "Inmutabilidad de aplicacion, no barrera ante un DBA",
+    "El último guard de rol inválido se comprobó con xUnit sobre el controlador real; el recorrido Docker previo ya había terminado"
+  ],
+  "migracionesHistoricas": {
+    "cantidad": 7,
+    "archivosConservadosConDisenadores": 14
+  },
+  "publicado": false,
+  "etiquetaCreada": false,
+  "segundoErrorReal": {
+    "prueba": "AuditoriaTests.CambioRolInvalido_Devuelve400SinModificarNiAuditar",
+    "antes": {
+      "aprobadas": 0,
+      "fallidas": 1,
+      "mensaje": "System.ArgumentException: Rol inválido."
+    },
+    "correccion": "Validación explícita en UsersController devuelve BadRequest antes de ejecutar el servicio",
+    "despues": "Prueba incluida y aprobada en suite final de 235"
+  },
+  "revisionDefinitiva20261129": {
+    "codigoProduccionModificado": false,
+    "compilacion": {
+      "errores": 0,
+      "advertencias": 0
+    },
+    "xunitActual": {
+      "aprobadas": 235,
+      "fallidas": 0,
+      "omitidas": 0
+    },
+    "copiaLimpiaLocal": {
+      "metodo": "Clon local de base mas superposicion de todos los archivos publicos pendientes; no se crearon commits",
+      "comando": "dotnet test SISReservasEspacios.slnx",
+      "aprobadas": 235,
+      "fallidas": 0,
+      "omitidas": 0,
+      "noEquivaleAClonDeEtiquetaPublicada": true
+    },
+    "sqlReal": {
+      "aprobadas": 22,
+      "fallidas": 0,
+      "migraciones": 8
+    },
+    "dockerCompleto": {
+      "aprobadas": 309,
+      "fallidas": 0,
+      "peticionesHTTP": 190
+    },
+    "coreOnlySeparado": {
+      "aprobadas": 127,
+      "fallidas": 0,
+      "peticionesHTTP": 77
+    },
+    "coreOnlyIntentoConcurrente": {
+      "aprobadas": 2,
+      "fallidas": 1,
+      "peticionesHTTP": 0,
+      "motivo": "El SQL rechazo credenciales con error permanente 18456 sin reintentar; fallo el control conjunto que incluye menos de 15 segundos. Marcas de archivos estiman 56.35 segundos desde consulta previa.",
+      "resolucion": "Repeticion separada, sin cambiar umbral ni codigo, 127 comprobaciones aprobadas"
+    },
+    "fuentesVerificadas": "Los 101 archivos .cs/.csproj de produccion de los snapshots Docker coinciden byte por byte con los actuales",
+    "personal": "verificacion-personal.json",
+    "registroReal": "registro-real.json",
+    "rolInvalidoHTTP": "http-rol-invalido.json",
+    "privacidad": "Resumen sin secretos, rutas personales ni cuerpos de correo",
+    "migracionesHistoricasIntactas": 7,
+    "seisFrentesAcumulados": true,
+    "publicado": false
+  },
+  "ramaInicial": "codex/asignacion-4"
+}
