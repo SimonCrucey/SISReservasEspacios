@@ -640,7 +640,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\integracion\Veri
 
 Requiere Git, Windows PowerShell 5.1 o posterior y SDK 10/NuGet. Exporta copias temporales, incorpora solo la prueba nueva, exige fallo anterior y aprobación actual; no cambia ramas, etiquetas ni bases. Los tres commits de corrección citan su hallazgo. La [bitácora](docs/bitacora-asignacion-3.md) registra qué se pidió, qué falló, por qué pasó y las mejoras visibles en AGENTS y criterios.
 
-La publicación de Asignación 3 sigue pendiente. El `git checkout asignacion-3` del inicio rápido es el procedimiento oficial desde GitHub después de publicar la etiqueta definitiva. Para la preparación previa local, usar `entrega-asignacion-3` mediante «Clon local limpio antes de publicar». La rama histórica `trabajo-asignacion-3` se conserva como respaldo de la sesión y no es la versión que debe evaluar el profesor. No se requiere mover ninguna etiqueta anterior.
+Asignación 3 ya está publicada en la etiqueta `asignacion-3` (`5a73130`). Las instrucciones de esta sección conservan su contexto histórico y no sustituyen el inicio rápido vigente: para evaluar Asignación 4, el profesor debe seleccionar `asignacion-4` desde GitHub una vez publicada. Las ramas `entrega-asignacion-3` y `trabajo-asignacion-3` corresponden a la preparación y al respaldo históricos; no son requisitos para evaluar Asignación 4. No se requiere mover ninguna etiqueta anterior.
 
 ## Revisión personal de Asignación 3: comprobación definitiva
 
@@ -656,15 +656,15 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\integracion\Vali
 
 Cada ejecución crea datos/volúmenes propios a partir del ejemplo público. Si Docker tiene pools agotados o solapados, añadir `-SubredDocker` con un CIDR libre elegido por el operador; no es obligatorio ni existe una red universal fija. Para el arranque Compose manual se puede usar el overlay opcional `docker-compose.red-pruebas.yml` definiendo `DOCKER_TEST_SUBNET`. No eliminar redes ni volúmenes ajenos.
 
-El comando principal sigue siendo `dotnet test SISReservasEspacios.slnx`, sin API, SQL ni Docker. Las mejoras posteriores están en la rama candidata; `asignacion-3` y su respaldo conservan e8c18c4 hasta autorización. No evaluar las mejoras mediante esa etiqueta antigua todavía.
+El comando principal sigue siendo `dotnet test SISReservasEspacios.slnx`, sin API, SQL ni Docker. Durante aquella revisión las mejoras se comprobaron en una rama candidata antes de consolidarlas. La entrega definitiva de Asignación 3 está publicada en `asignacion-3` (`5a73130`); `e8c18c4` identifica una etapa histórica de trabajo, no esa etiqueta publicada.
 
-Resultados de la revisión posterior: **214 xUnit aprobadas**, **87 comprobaciones / 62 HTTP en CoreOnly** y **248 comprobaciones / 173 HTTP en el sistema completo**, sin fallos; siete migraciones y cinco ciclos completos de persistencia. Son resultados nuevos de la rama candidata, no de la etiqueta antigua. [Evidencia de revisión](docs/evidencias/asignacion-3/revision-personal.json).
+Resultados de la revisión posterior: **214 xUnit aprobadas**, **87 comprobaciones / 62 HTTP en CoreOnly** y **248 comprobaciones / 173 HTTP en el sistema completo**, sin fallos; siete migraciones y cinco ciclos completos de persistencia. Son resultados de aquella revisión de la rama candidata; no son nuevas ejecuciones sobre Asignación 4. [Evidencia de revisión](docs/evidencias/asignacion-3/revision-personal.json).
 
 ## Historial consolidado de Asignación 3
 
 Los commits definitivos de corrección son `fcc3846` (H-01), `158b753` (H-02) y `35aedc0` (H-03), hijos consecutivos desde practica-5. Los hashes anteriores de la sesión se conservan como históricos, no como identificadores de la entrega consolidada. [Auditoría y referencias](docs/auditoria-asignacion-3.md).
 
-La rama de trabajo y los respaldos están intactos. El historial ya está consolidado; las menciones anteriores a consolidación pendiente pertenecen a la cronología de revisión. La etiqueta antigua no representa aún esta rama: no entregar su referencia hasta autorizar la actualización.
+La consolidación culminó en la entrega publicada `asignacion-3` (`5a73130`). Las ramas de trabajo y los respaldos conservan la cronología de revisión. Para la entrega actual se utiliza `asignacion-4`, según el inicio rápido, después de su publicación.
 
 El verificador RED/GREEN comprueba padre, corrección exacta y candidato final. El ejecutor SQL admite referencias explícitas:
 
@@ -672,7 +672,7 @@ El verificador RED/GREEN comprueba padre, corrección exacta y candidato final. 
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\integracion\Validar-H01Sql.ps1 -Antes 0b887de -Despues fcc3846
 ```
 
-### Arranque local de evaluación desde el clon de la entrega
+### Procedimiento histórico: arranque de evaluación de Asignación 3
 
 Desde la raíz, copiar únicamente el ejemplo público. Elegir un nombre de proyecto de prueba propio y un puerto libre. Estas variables solo afectan a la terminal actual.
 
@@ -701,9 +701,9 @@ docker compose -p evaluacion-asig3 -f docker-compose.yml -f docker-compose.red-p
 
 La subred es configurable y opcional, no un valor obligatorio. Al detener usar los mismos archivos Compose y `down` sin `-v`; no borrar volúmenes. Para CoreOnly añadir `-f docker-compose.core.yml`; no se sustituye Program.cs. Las instrucciones de cuentas, SMTP e inspección de correo descritas anteriormente siguen vigentes.
 
-### Clon local limpio antes de publicar
+### Procedimiento histórico: clon local previo a publicar Asignación 3
 
-Desde la raíz del repositorio local que contiene la rama consolidada, se puede revisar sin depender de GitHub ni cambiar la etiqueta:
+Este procedimiento documenta la preparación local de Asignación 3 y requiere su antigua rama de consolidación. No es un paso del profesor ni un requisito de Asignación 4. Para evaluar la entrega actual desde GitHub, seguir el inicio rápido con `git checkout asignacion-4` después de publicarse. El comando histórico se conserva para reproducir aquella preparación desde un repositorio local que contenga la rama:
 
 ```powershell
 $origen=(Get-Location).Path
@@ -714,7 +714,7 @@ dotnet build SISReservasEspacios.slnx
 dotnet test SISReservasEspacios.slnx
 ```
 
-Continuar allí con «Arranque local de evaluación desde el clon de la entrega» y los scripts versionados. `COMPOSE_PROJECT_NAME` hace que los comandos posteriores `docker compose exec` de esta guía utilicen el mismo proyecto aislado; el puerto y SMTP se configuran solo en esa terminal.
+Para reproducir aquella revisión histórica, continuar allí con «Procedimiento histórico: arranque de evaluación de Asignación 3» y los scripts versionados. `COMPOSE_PROJECT_NAME` hace que los comandos posteriores `docker compose exec` de esta guía utilicen el mismo proyecto aislado; el puerto y SMTP se configuran solo en esa terminal.
 
 **Verificación del historial consolidado:** se repitieron 214 xUnit, 248 comprobaciones integrales/173 HTTP y 87 CoreOnly/62 HTTP sin fallos sobre las correcciones definitivas. El verificador exige RED en cada padre y GREEN en su corrección exacta y candidato. [Referencias y resultados de entrega](docs/evidencias/asignacion-3/entrega-consolidada.json). Los resúmenes históricos omiten identificadores de filas y texto libre; sus originales siguen preservados en la rama de trabajo.
 
