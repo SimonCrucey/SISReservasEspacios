@@ -45,45 +45,65 @@ public class UserAdministrationService
             .ToListAsync();
     }
 
-    public async Task<bool> ChangeRoleAsync(Guid userId, Rol rol)
+    public async Task<bool> ChangeRoleAsync(Guid userId, Rol rol, Guid actorId)
     {
+        var auditoria = new AuditoriaService(_context);
+        await auditoria.ExigirAdministradorAsync(actorId);
         var usuario = await _context.Usuarios.FindAsync(userId);
 
         if (usuario is null)
             return false;
 
+        if (!Enum.IsDefined(rol)) throw new ArgumentException("Rol inválido.");
+        if (usuario.Rol == rol)
+        {
+            // Conserva la revocación histórica, sin inventar un cambio de rol.
+            await _sessionService.RevokeAllForUserAsync(usuario.Id);
+            return true;
+        }
+        auditoria.Preparar(actorId, "CambiarRol", "Usuario", usuario.Id, new { rol = usuario.Rol.ToString() }, new { rol = rol.ToString() });
         usuario.Rol = rol;
 
+        await _sessionService.PrepararRevocacionAsync(usuario.Id);
         await _context.SaveChangesAsync();
-
-        await _sessionService.RevokeAllForUserAsync(usuario.Id);
 
         return true;
     }
 
-    public async Task<bool> DeactivateAsync(Guid userId)
+    public async Task<bool> DeactivateAsync(Guid userId, Guid actorId)
     {
+        var auditoria = new AuditoriaService(_context);
+        await auditoria.ExigirAdministradorAsync(actorId);
         var usuario = await _context.Usuarios.FindAsync(userId);
 
         if (usuario is null)
             return false;
 
+        if (!usuario.Activo)
+        {
+            await _sessionService.RevokeAllForUserAsync(usuario.Id);
+            return true;
+        }
+        auditoria.Preparar(actorId, "DesactivarUsuario", "Usuario", usuario.Id, new { activo = true }, new { activo = false });
         usuario.Activo = false;
 
+        await _sessionService.PrepararRevocacionAsync(usuario.Id);
         await _context.SaveChangesAsync();
-
-        await _sessionService.RevokeAllForUserAsync(usuario.Id);
 
         return true;
     }
 
-    public async Task<bool> ActivateAsync(Guid userId)
+    public async Task<bool> ActivateAsync(Guid userId, Guid actorId)
     {
+        var auditoria = new AuditoriaService(_context);
+        await auditoria.ExigirAdministradorAsync(actorId);
         var usuario = await _context.Usuarios.FindAsync(userId);
 
         if (usuario is null)
             return false;
 
+        if (usuario.Activo) return true;
+        auditoria.Preparar(actorId, "ReactivarUsuario", "Usuario", usuario.Id, new { activo = false }, new { activo = true });
         usuario.Activo = true;
 
         await _context.SaveChangesAsync();

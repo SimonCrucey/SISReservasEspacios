@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using SISReservas.Api.Data;
 using SISReservas.Api.Models;
 using SISReservas.Api.Security;
@@ -79,6 +79,12 @@ public class SessionService
 
     public async Task RevokeAllForUserAsync(Guid usuarioId)
     {
+        await PrepararRevocacionAsync(usuarioId);
+        await _db.SaveChangesAsync();
+    }
+
+    public async Task PrepararRevocacionAsync(Guid usuarioId)
+    {
         var sessions = await _db.Sesiones
             .Where(s =>
                 s.UsuarioId == usuarioId &&
@@ -90,6 +96,5 @@ public class SessionService
             session.RevocadaEn = DateTime.UtcNow;
         }
 
-        await _db.SaveChangesAsync();
     }
 }

@@ -4,7 +4,7 @@ Sistema académico de reservas de salones, canchas y equipos de **Programación 
 
 El objetivo es ejecutar y evaluar el backend con Docker Compose, sin instalar .NET ni SQL Server en el host. Swagger es la interfaz de evaluación; no se requiere frontend.
 
-**Versión de esta guía.** Describe la integración de Práctica 5 en `integracion/practica5-main`, conservando el historial propio de `main`. La versión académica validada está publicada en [practica-5](https://github.com/SimonCrucey/SISReservasEspacios/tree/practica-5), commit `0b887deaa22e61de44ca91b2e83e99d2feadb033`. La incorporación de esta integración a `main` y su publicación requieren aprobación; la etiqueta permanece intacta.
+**Versión de esta guía.** Asignación 4 en preparación sobre `asignacion-4-tree`, basada en `asignacion-3` publicada (`5a73130`). Todavía no existe una etiqueta de entrega `asignacion-4` creada por esta implementación. Para revisar localmente usa este worktree; el checkout remoto siguiente solo corresponde después de publicar la entrega. Las secciones de revisión y consolidación de Asignación 3 se conservan como cronología histórica.
 
 ## Funcionalidades principales
 
@@ -27,7 +27,7 @@ backend/SISReservas.Api/
   Services/        Acceso, Correo, Permisos, Reservas, Documentos, Notificaciones, Reportes
   Models/          Entidades y enums
   Data/            DbContext y arranque SQL
-  Migrations/      Siete migraciones, diseñadores y snapshot EF
+  Migrations/      Ocho migraciones, diseñadores y snapshot EF
   Security/        Sesiones y credenciales
   Serialization/   Convención JSON de instantes UTC
   Properties/      Perfiles de ejecución
@@ -59,14 +59,14 @@ git clone https://github.com/SimonCrucey/SISReservasEspacios.git
 cd SISReservasEspacios
 ```
 
-Para reproducir la entrega académica publicada, selecciona su etiqueta:
+**Procedimiento oficial del profesor:** después de publicarse la etiqueta definitiva de Asignación 4, selecciona la versión evaluable desde el clon de GitHub:
 
 ```powershell
-git checkout practica-5
+git checkout asignacion-4
 git rev-parse HEAD
 ```
 
-El hash esperado de esa etiqueta es `0b887deaa22e61de44ca91b2e83e99d2feadb033`. Para validar esta integración local, conserva la rama `integracion/practica5-main` en lugar de cambiar de referencia.
+Compara el hash con el comunicado para la entrega. Antes de publicar Asignación 4, usa el worktree local de la rama `asignacion-4-tree`; no evalúes esta implementación mediante una etiqueta anterior. No necesitas publicar ramas de trabajo.
 
 En un clon nuevo de la versión correcta:
 
@@ -136,7 +136,7 @@ La API aplica automáticamente las migraciones pendientes **antes de atender HTT
 
 El healthcheck comprueba `master`; el catálogo de la aplicación puede seguir recuperándose. `DatabaseStartup` espera estado y acceso efectivo, con plazo total acotado y un bloqueo de sesión en `master` que serializa creación y migración entre instancias. Conserva el bloqueo propio de EF y no utiliza `EnsureCreated`. Requiere acceso a `master` y permisos de migración. Credenciales rechazadas en master, catálogo offline y errores conocidos de permisos/esquema fallan explícitamente. Un acceso al catálogo todavía indisponible tras autenticar en master se espera hasta el límite.
 
-Las siete migraciones versionadas en [Migrations](backend/SISReservas.Api/Migrations) se aplican en este orden:
+Las ocho migraciones versionadas en [Migrations](backend/SISReservas.Api/Migrations) se aplican en este orden:
 
 | Identificador | Alcance |
 | --- | --- |
@@ -147,6 +147,7 @@ Las siete migraciones versionadas en [Migrations](backend/SISReservas.Api/Migrat
 | `20261109203709_AgregarDocumentos` | Metadatos de documentos. |
 | `20261122190020_AgregarNotificaciones` | Notificaciones y preferencia de correo del usuario. |
 | `20261122190414_AmpliarColaCorreos` | Intentos, error, reclamo temporal e índices de la cola. |
+| `20261128191946_AgregarHistorialAuditoria` | Historial, origen de recuperación, fecha de credencial y concurrencia |
 
 También están sus archivos Designer y el snapshot de EF; no deben editarse para reparar una base. Para consultar el historial, desde la raíz y sin exponer SQL al host:
 
@@ -159,7 +160,7 @@ del contenedor; la contraseña permanece en su entorno y no se imprime. La
 consulta se pasa con `-Q`, sin tubería SQL por stdin: así no depende del BOM de
 la consola observado en PowerShell 5.1 y no requiere cambiar su codificación.
 
-En una inicialización completa se esperan los siete identificadores. No apliques estas comprobaciones contra bases ajenas. `docker-compose.dev.yml` es opcional y publica SQL en `127.0.0.1:14333`; **no es necesario para evaluar** ni se carga automáticamente. Si un operador necesita esa inspección local, debe usar explícitamente ambos archivos:
+En esta versión se esperan ocho identificadores: las siete migraciones históricas y `20261128191946_AgregarHistorialAuditoria`. No apliques estas comprobaciones contra bases ajenas. `docker-compose.dev.yml` es opcional y publica SQL en `127.0.0.1:14333`; **no es necesario para evaluar** ni se carga automáticamente. Si un operador necesita esa inspección local, debe usar explícitamente ambos archivos:
 
 ```powershell
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
@@ -470,9 +471,9 @@ dotnet test SISReservasEspacios.slnx
 
 El **comando único de suite** es `dotnet test SISReservasEspacios.slnx`; restaura y compila si hace falta. No levanta la API. Los proyectos de prueba usan EF InMemory y SMTP de loopback: no necesitan una base SQL, Docker, claves meteorológicas ni un SMTP externo. InMemory no sustituye las pruebas de SQL Server real.
 
-La auditoría del commit publicado `0b887deaa22e61de44ca91b2e83e99d2feadb033` obtuvo **207 aprobadas, 0 fallidas, 0 omitidas**, y build con **0 errores y 0 advertencias**. Incluye 15 casos de arranque y 9 de serialización/compatibilidad UTC. Los resultados de la integración local se registran por separado a continuación.
+La base histórica de Práctica 5 pasó **207 pruebas**. El cierre inicial de Asignación 3 incorporó cinco casos: una prueba de lectura concurrente, dos casos de errores controlados y dos de independencia/modelo EF. Aquella ejecución inicial pasó **212 aprobadas, 0 fallidas y 0 omitidas**, con compilación **0 errores y 0 advertencias**. Los resultados se registran en la [evidencia de Asignación 3](docs/evidencias/asignacion-3/resultados.json). No se atribuyen al commit histórico resultados de otra versión.
 
-**Validación nueva de la integración (23/11/2026).** En `integracion/practica5-main`, `dotnet restore` terminó correctamente; la compilación tuvo **0 errores y 0 advertencias**, y la suite xUnit obtuvo **207 aprobadas, 0 fallidas y 0 omitidas**. El código integrado y las pruebas coinciden con `practica-5`; el merge conserva también el commit propio de `main`.
+La prueba de independencia crea una copia temporal de fuentes, excluye Reservas y ejecuta piezas reales del Core con InMemory. Necesita SDK 10/NuGet; no inicia la API ni requiere SQL. Conserva su log en `Temp/SISReservas-H03-*`.
 
 Existe una intermitencia histórica en `ConfiguracionCorreoTests`. No se ha corregido ni se declara resuelta por una ejecución aprobada. Si reaparece, conserva el nombre de prueba, error y contexto; no elimines ni deshabilites pruebas para obtener una suite verde.
 
@@ -504,9 +505,7 @@ El script versionado:
 
 No es requisito ejecutar el modo opcional `-Local` ni `-ProbarWeatherReal` para esta regresión. Por defecto prueba el rechazo controlado de WeatherAPI sin clave; una consulta real al proveedor requiere una clave privada y cobertura horaria válida.
 
-La auditoría del commit publicado `0b887deaa22e61de44ca91b2e83e99d2feadb033` pasó **243 comprobaciones, 172 peticiones HTTP y 38 rutas/métodos, sin fallos**. Su recorrido guiado adicional ejecutó **127 peticiones HTTP**; verificó siete migraciones y cinco ciclos automatizados de persistencia. Incluyó recepción SMTP local y los seis frentes acumulados; no demuestra entrega a buzones externos. El detalle y la evolución histórica de resultados están en [la evidencia documentada](docs/verificacion-practica-5.md). Estos resultados corresponden a la versión validada de Práctica 5; las comprobaciones nuevas de esta integración se identifican por separado.
-
-**Validación nueva de la integración (23/11/2026).** El script completo ejecutado con Windows PowerShell 5.1 terminó con código 0: **243 comprobaciones aprobadas, 0 fallidas, 172 peticiones HTTP y 38/38 rutas/métodos cubiertos**. Se verificaron las siete migraciones, Swagger HTTP 200, recepción SMTP local, reintentos y concurrencia, precisión de reportes, UTC y **cinco ciclos de persistencia**. La consulta de migraciones de esta guía también se ejecutó literalmente en PowerShell 5.1 contra ese SQL aislado y devolvió siete filas con código 0. El proyecto de prueba fue `sisp5-19cfdf3d38954d04985037fd594e98fb`; sus resultados y cobertura quedaron en la carpeta temporal que imprimió el script, sin incorporarse a Git. No se repitió el recorrido guiado histórico de 127 peticiones ni una consulta con clave real a WeatherAPI; tampoco se afirma entrega SMTP externa.
+La ejecución histórica de Práctica 5 pasó **243 comprobaciones, 172 peticiones HTTP y 38 rutas/métodos**. Asignación 3 repitió esta regresión por separado: **243 aprobadas, 0 fallidas, 172 peticiones HTTP, 38 rutas/métodos, siete migraciones y cinco ciclos de persistencia**; consultar la [evidencia actual](docs/evidencias/asignacion-3/resultados.json). La recepción SMTP local no demuestra entrega a buzones externos. La evolución anterior permanece en [verificación de Práctica 5](docs/verificacion-practica-5.md).
 
 Para detener exclusivamente una ejecución de integración, sustituye estas variables por los valores que **imprimió esa misma ejecución** y verifica su identidad antes:
 
@@ -533,7 +532,7 @@ No uses comandos globales de prune ni borres volúmenes para liberar espacio. Un
 3. Ejecuta `docker compose down` y luego `docker compose up --build`, sin `-v`, conservando carpeta/proyecto Compose y credenciales SQL.
 4. Inicia sesión de nuevo; consulta las reservas propias y la notificación, lista el documento y compara la descarga con el original.
 
-La ejecución anterior verificó los cinco ciclos: API HTTP 200 y conservación de preferencias, notificación leída, cola Fallida, reporte y documento idéntico en cada uno. La validación de la rama integrada se informa por separado; no se atribuyen automáticamente a ella los resultados anteriores.
+La ejecución anterior verificó los cinco ciclos: API HTTP 200 y conservación de preferencias, notificación leída, cola Fallida, reporte y documento idéntico en cada uno. No se repitieron en esta fase documental.
 
 La eliminación lógica de documentos conserva registro y archivo. El buzón Mailpit no tiene volumen persistente y puede vaciarse al recrearse; eso no implica pérdida de los datos SQL. No cambies el nombre del proyecto Compose si deseas reutilizar sus volúmenes.
 
@@ -583,7 +582,7 @@ Las variables `$env:...` son de la terminal actual: no modifican configuración 
 
 | Síntoma | Comprobación |
 | --- | --- |
-| Clon sin las correcciones | Comprueba referencia y hash. La etiqueta publicada `practica-5` debe apuntar al commit `0b887deaa22e61de44ca91b2e83e99d2feadb033`. |
+| Clon sin las correcciones | Comprueba referencia y hash. La etiqueta corregida debe publicarse antes de usarla desde GitHub. |
 | Puerto 5054 ocupado | Cambia `APP_PORT` en el entorno privado, recrea la API y usa el puerto nuevo en Swagger y enlaces. |
 | SQL no pasa a healthy | Revisa `docker compose logs --tail=50 sqlserver`, recursos y contraseña del volumen. No borres datos. |
 | Error 1801, catálogo offline o timeout de migración | Revisa referencia de código y `docker compose logs --tail=50 api`. El arranque corregido espera recuperación; errores permanentes requieren intervención. No reemplaces migraciones por EnsureCreated. |
@@ -611,7 +610,9 @@ Para el comportamiento actual prioriza este README, [criterios de Práctica 5](d
 | Práctica 2 | `practica-2`, defectos 1 a 6 | Pruebas y mutantes de permisos | [Defectos históricos](docs/entregas/guia-acumulada-practica-4.md#práctica-2-defectos-históricos-de-gestión-de-permisos) |
 | Práctica 3 | `practica-3`, defectos 1 a 4 | Reservas, estados e integración con permisos | [Defectos y evidencias](docs/entregas/guia-acumulada-practica-4.md#defectos) |
 | Práctica 4 | `practica-4` | Documentos, Docker, persistencia y WeatherAPI | [Guía publicada y evidencias acumuladas](docs/entregas/guia-acumulada-practica-4.md) |
-| Práctica 5 | [`practica-5`](https://github.com/SimonCrucey/SISReservasEspacios/tree/practica-5) (publicada) | Notificaciones, cola robusta y reportes | [Criterios](docs/criterios-notificaciones-reportes.md), [verificación](docs/verificacion-practica-5.md) |
+| Práctica 5 | [practica-5 (publicada)](https://github.com/SimonCrucey/SISReservasEspacios/tree/practica-5) | Notificaciones, cola robusta y reportes | [Criterios](docs/criterios-notificaciones-reportes.md), [verificación](docs/verificacion-practica-5.md) |
+| Asignación 3 | [asignacion-3 (publicada)](https://github.com/SimonCrucey/SISReservasEspacios/tree/asignacion-3) | Auditoría y correcciones H-01, H-02 y H-03 | [Auditoría](docs/auditoria-asignacion-3.md), [bitácora](docs/bitacora-asignacion-3.md), [evidencia](docs/evidencias/asignacion-3/resultados.json) |
+| Asignación 4 | `asignacion-4` (en preparación, sin publicar) | Historial de auditoría, consulta administrativa e inmutabilidad | [Bitácora](docs/bitacora-asignacion-4.md) y sección Auditoría |
 
 Los nombres completos de los mutantes son `practica-2-defecto-N` (N=1…6) y `practica-3-defecto-N` (N=1…4). Cada etiqueta conserva su versión evaluable. La guía archivada mantiene tablas detectoras, hashes, auditorías, evidencia SMTP y limitaciones de sus respectivas etapas. Sus afirmaciones históricas se interpretan en ese contexto.
 
@@ -624,3 +625,188 @@ La referencia histórica de Práctica 4 es `64125eb9c74ab5811edb47cfaabf88dc23f3
 - [Verificación de fase 6](docs/verificacion-fase-6.md).
 - [Evidencia funcional HTTP/SQL de fase 6](docs/evidencia-fase-6.json).
 - [Archivo de entregas y procedimientos anteriores](docs/entregas/guia-acumulada-practica-4.md).
+
+## Asignación 3: auditoría y regresión por hallazgo
+
+- H-01: la lectura concurrente conserva la primera fecha persistida; UPDATE SQL atómico con propietario y LeidaEn NULL.
+- H-02: los fallos internos se controlan también en Development; indisponibilidad de persistencia devuelve 503 genérico, sin traza, SQL, rutas ni cabeceras. Los rechazos de negocio conservan sus códigos.
+- H-03: las extensiones de Reservas están en archivos parciales de su módulo; Core puede compilar y ejecutar permisos, bandeja y reporte de solicitudes sin incluir negocio. El modelo EF y las siete migraciones no cambian.
+
+Desde la raíz, además del comando único `dotnet test SISReservasEspacios.slnx`, se puede demostrar cada prueba sobre el padre de su corrección:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\integracion\Verificar-RegresionesAsignacion3.ps1
+```
+
+Requiere Git, Windows PowerShell 5.1 o posterior y SDK 10/NuGet. Exporta copias temporales, incorpora solo la prueba nueva, exige fallo anterior y aprobación actual; no cambia ramas, etiquetas ni bases. Los tres commits de corrección citan su hallazgo. La [bitácora](docs/bitacora-asignacion-3.md) registra qué se pidió, qué falló, por qué pasó y las mejoras visibles en AGENTS y criterios.
+
+Asignación 3 ya está publicada en la etiqueta `asignacion-3` (`5a73130`). Las instrucciones de esta sección conservan su contexto histórico y no sustituyen el inicio rápido vigente: para evaluar Asignación 4, el profesor debe seleccionar `asignacion-4` desde GitHub una vez publicada. Las ramas `entrega-asignacion-3` y `trabajo-asignacion-3` corresponden a la preparación y al respaldo históricos; no son requisitos para evaluar Asignación 4. No se requiere mover ninguna etiqueta anterior.
+
+## Revisión personal de Asignación 3: comprobación definitiva
+
+La [guía de revisión](docs/revision-personal-asignacion-3.md) sustituye el alcance limitado del CoreSmoke inicial: CoreOnly conserva Program.cs y las siete migraciones, excluye los tipos de Reservas y ejecuta el host real. H-01 dispone de SQL coordinado versionado; H-02 comprueba el pipeline real y recuperación.
+
+Desde la raíz, con Docker Desktop y PowerShell 5.1+:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\integracion\Validar-H01Sql.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\integracion\Validar-Practica5.ps1 -CoreOnly
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\integracion\Validar-Practica5.ps1
+```
+
+Cada ejecución crea datos/volúmenes propios a partir del ejemplo público. Si Docker tiene pools agotados o solapados, añadir `-SubredDocker` con un CIDR libre elegido por el operador; no es obligatorio ni existe una red universal fija. Para el arranque Compose manual se puede usar el overlay opcional `docker-compose.red-pruebas.yml` definiendo `DOCKER_TEST_SUBNET`. No eliminar redes ni volúmenes ajenos.
+
+El comando principal sigue siendo `dotnet test SISReservasEspacios.slnx`, sin API, SQL ni Docker. Durante aquella revisión las mejoras se comprobaron en una rama candidata antes de consolidarlas. La entrega definitiva de Asignación 3 está publicada en `asignacion-3` (`5a73130`); `e8c18c4` identifica una etapa histórica de trabajo, no esa etiqueta publicada.
+
+Resultados de la revisión posterior: **214 xUnit aprobadas**, **87 comprobaciones / 62 HTTP en CoreOnly** y **248 comprobaciones / 173 HTTP en el sistema completo**, sin fallos; siete migraciones y cinco ciclos completos de persistencia. Son resultados de aquella revisión de la rama candidata; no son nuevas ejecuciones sobre Asignación 4. [Evidencia de revisión](docs/evidencias/asignacion-3/revision-personal.json).
+
+## Historial consolidado de Asignación 3
+
+Los commits definitivos de corrección son `fcc3846` (H-01), `158b753` (H-02) y `35aedc0` (H-03), hijos consecutivos desde practica-5. Los hashes anteriores de la sesión se conservan como históricos, no como identificadores de la entrega consolidada. [Auditoría y referencias](docs/auditoria-asignacion-3.md).
+
+La consolidación culminó en la entrega publicada `asignacion-3` (`5a73130`). Las ramas de trabajo y los respaldos conservan la cronología de revisión. Para la entrega actual se utiliza `asignacion-4`, según el inicio rápido, después de su publicación.
+
+El verificador RED/GREEN comprueba padre, corrección exacta y candidato final. El ejecutor SQL admite referencias explícitas:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\integracion\Validar-H01Sql.ps1 -Antes 0b887de -Despues fcc3846
+```
+
+### Procedimiento histórico: arranque de evaluación de Asignación 3
+
+Desde la raíz, copiar únicamente el ejemplo público. Elegir un nombre de proyecto de prueba propio y un puerto libre. Estas variables solo afectan a la terminal actual.
+
+```powershell
+Copy-Item .env.example .env
+$env:COMPOSE_PROJECT_NAME='evaluacion-asig3'
+$env:APP_PORT='15150'
+$env:SMTP_HOST='mailpit'
+$env:SMTP_PORT='1025'
+$env:SMTP_USE_AUTH='false'
+$env:SMTP_ENABLE_SSL='false'
+$env:SMTP_FROM='reservas@test.invalid'
+$env:SMTP_USERNAME=''
+$env:SMTP_PASSWORD=''
+$env:EmailDispatcher__Enabled='true'
+docker compose -p evaluacion-asig3 up --build -d
+```
+
+Abrir `http://127.0.0.1:15150/swagger`. Si la red predeterminada no puede crearse, elegir una subred libre (sin solapar redes existentes) y ejecutar la alternativa versionada, usando el mismo proyecto:
+
+```powershell
+# Ejemplo de laboratorio: comprobar antes que ese CIDR esté libre.
+$env:DOCKER_TEST_SUBNET='10.251.74.0/24'
+docker compose -p evaluacion-asig3 -f docker-compose.yml -f docker-compose.red-pruebas.yml up --build -d
+```
+
+La subred es configurable y opcional, no un valor obligatorio. Al detener usar los mismos archivos Compose y `down` sin `-v`; no borrar volúmenes. Para CoreOnly añadir `-f docker-compose.core.yml`; no se sustituye Program.cs. Las instrucciones de cuentas, SMTP e inspección de correo descritas anteriormente siguen vigentes.
+
+### Procedimiento histórico: clon local previo a publicar Asignación 3
+
+Este procedimiento documenta la preparación local de Asignación 3 y requiere su antigua rama de consolidación. No es un paso del profesor ni un requisito de Asignación 4. Para evaluar la entrega actual desde GitHub, seguir el inicio rápido con `git checkout asignacion-4` después de publicarse. El comando histórico se conserva para reproducir aquella preparación desde un repositorio local que contenga la rama:
+
+```powershell
+$origen=(Get-Location).Path
+$destino=Join-Path $env:TEMP ('asig3-evaluacion-'+[guid]::NewGuid().ToString('N'))
+git clone --no-hardlinks --branch entrega-asignacion-3 $origen $destino
+Set-Location $destino
+dotnet build SISReservasEspacios.slnx
+dotnet test SISReservasEspacios.slnx
+```
+
+Para reproducir aquella revisión histórica, continuar allí con «Procedimiento histórico: arranque de evaluación de Asignación 3» y los scripts versionados. `COMPOSE_PROJECT_NAME` hace que los comandos posteriores `docker compose exec` de esta guía utilicen el mismo proyecto aislado; el puerto y SMTP se configuran solo en esa terminal.
+
+**Verificación del historial consolidado:** se repitieron 214 xUnit, 248 comprobaciones integrales/173 HTTP y 87 CoreOnly/62 HTTP sin fallos sobre las correcciones definitivas. El verificador exige RED en cada padre y GREEN en su corrección exacta y candidato. [Referencias y resultados de entrega](docs/evidencias/asignacion-3/entrega-consolidada.json). Los resúmenes históricos omiten identificadores de filas y texto libre; sus originales siguen preservados en la rama de trabajo.
+
+## Auditoría — Asignación 4
+
+### Modelo y garantías
+
+`RegistroAuditoria` guarda `Id`, `ActorId`, `Accion`, `Entidad`, `EntidadId`, `FechaUtc`, `ValorAnterior` y `ValorNuevo`. Los valores son JSON con proyecciones explícitas; no se copian entidades completas. Las fechas de los registros y sus snapshots son UTC. El cambio y el registro se guardan con el mismo DbContext y SaveChanges SQL; si falla la inserción de auditoría, no se confirma el cambio. La revocación de sesiones de esas operaciones participa del mismo guardado.
+
+No se guardan contraseñas, hashes, códigos, tokens, cabeceras, contenido de documentos ni rutas físicas en el historial. `Usuario.PasswordActualizadaEn` representa una modificación real y verificable: antes conserva su valor anterior (NULL si todavía no consta una renovación, incluidas cuentas históricas) y después el instante de renovación. El password continúa almacenado únicamente por el mecanismo de credenciales existente, fuera de la auditoría.
+
+El restablecimiento forzado genera primero `IniciarRestablecimiento`, cuyo actor es el Administrador. El código conserva `IniciadorId` e `IniciadoPorAdministrador`. Cuando el titular consume el código, `RestablecerPassword` identifica al titular como completador y conserva al iniciador y el origen. Solicitar el proceso no se presenta como contraseña ya cambiada. `Propio` identifica el recorrido de autoservicio: no demuestra la identidad de quien escribió un email en la petición anónima; la cuenta queda autorizada al consumir su código. El cambio autenticado también genera `CambiarPassword`.
+
+El aprovisionamiento privilegiado `--administrador-inicial` registra `CambiarRol` en nombre de la cuenta designada y con origen `AprovisionamientoCLI`; no se presenta como una sesión HTTP del operador. Las operaciones administrativas posteriores utilizan al Administrador de la sesión. Repetir un valor sin cambiarlo no inventa un cambio.
+
+La entidad no expone setters públicos; el contexto rechaza actualización/borrado del historial y el controlador solo expone GET. No existe servicio de edición o borrado. No es una protección contra un operador con permisos directos de administración SQL. CoreOnly mantiene la auditoría y sus implementaciones reales sin los tipos de Reservas.
+
+### Provocar cada evento
+
+Desde Swagger, registra y activa dos cuentas mediante Mailpit, prepara el Administrador con el comando CLI documentado y autentica ambas con Session Bearer. Obtén identificadores de las respuestas existentes. No pegues tokens en documentación ni evidencias compartidas.
+
+| Evento | Operación real | Comprobación en historial |
+| --- | --- | --- |
+| Aprobar | Estándar: `POST /api/permission-requests`; Administrador: `POST /api/permission-requests/{id}/approve` | `AprobarSolicitud`, Pendiente → Aplicada y actor Administrador |
+| Rechazar | Crea otra solicitud; Administrador: `POST /api/permission-requests/{id}/reject`, con `motivoRechazo` | `RechazarSolicitud`, Pendiente → Rechazada |
+| Subir | `POST /api/documentos`, multipart, campo `archivo` | `SubirDocumento`, existe false → true e ID igual al documento |
+| Eliminar | Propietario o Administrador: `DELETE /api/documentos/{id}` | `EliminarDocumento`, fecha nula → fecha de eliminación; archivo conservado |
+| Cambiar rol | Administrador: `PUT /api/users/{id}/role`, `{ "rol": 1 }` para Administrador o `{ "rol": 2 }` para Estándar | `CambiarRol`, dos roles distintos; usa otra cuenta y vuelve al rol anterior si corresponde |
+| Desactivar | Administrador: `POST /api/users/{id}/deactivate` | `DesactivarUsuario`, activo true → false |
+| Reactivar | Administrador: `POST /api/users/{id}/activate` | `ReactivarUsuario`, activo false → true |
+| Restablecer propio | `POST /api/passwords/recovery`, con `email`; código recibido en Mailpit; `POST /api/passwords/reset`, con `token` y `nuevaPassword` | `RestablecerPassword`, fechas de credencial distintas, origen Propio |
+| Restablecer forzado | Administrador: `POST /api/passwords/{id}/force-reset`; titular consume el código por `/api/passwords/reset` | Dos registros: inicio por Administrador y finalización por titular, con iniciador conservado |
+
+Los contratos y restricciones previos continúan vigentes: no cambiar el rol propio para perder administración, no desactivarse a sí mismo y no resolver solicitudes propias. Un intento inválido o fallido no produce un cambio auditado confirmado. Los códigos históricos anteriores a esta migración no permiten reconstruir un iniciador administrativo que nunca se almacenó: se indica `HistoricoNoRegistrado` con iniciador nulo, sin atribuirlo falsamente al titular. La comprobación completa de origen utiliza solicitudes nuevas.
+
+### Consultar y filtrar
+
+`GET /api/auditoria` requiere sesión de Administrador activo. Sin sesión devuelve 401; Estándar recibe 403 incluso invocando la URL directamente. También se verifica al Administrador en el servicio.
+
+Filtros combinables:
+
+| Parámetro | Significado y ejemplo |
+| --- | --- |
+| `usuarioId` | GUID del actor, no necesariamente del usuario afectado |
+| `entidad` | `Usuario`, `Documento`, `SolicitudPermiso` o `TokenAcceso` |
+| `desde` | Fecha de calendario UTC, por ejemplo `2026-11-28`, inclusiva |
+| `hasta` | Fecha de calendario UTC inclusiva: incluye **todo ese día**, hasta antes de la medianoche siguiente |
+| `pagina` / `tamanoPagina` | Predeterminados 1/50; límites 100000 páginas y 100 registros por página |
+
+Ejemplos desde Swagger o un cliente con el Bearer de Administrador:
+
+```text
+GET /api/auditoria
+GET /api/auditoria?usuarioId=<GUID-del-actor>
+GET /api/auditoria?entidad=Documento
+GET /api/auditoria?desde=2026-11-28&hasta=2026-11-28
+GET /api/auditoria?usuarioId=<GUID-del-actor>&entidad=Usuario&desde=2026-11-28&hasta=2026-11-28
+```
+
+Los marcadores `<GUID-del-actor>` deben sustituirse por un identificador real del laboratorio. La respuesta contiene `total`, `pagina`, `tamanoPagina` y `registros`, ordenados por fecha e ID descendentes. Los valores anterior/nuevo son cadenas JSON. Rango invertido, entidad desconocida, GUID/fecha mal formados o paginación inválida producen 400. Un rango válido sin eventos devuelve lista vacía. Las pruebas incluyen el último tick del día y excluyen la medianoche siguiente.
+
+### Pruebas y comprobación personal
+
+Desde la raíz del worktree, el comando único de la suite sigue siendo:
+
+```powershell
+dotnet test SISReservasEspacios.slnx
+```
+
+SQL Server real, con catálogo, proyecto y volumen nuevos generados por el ejecutor:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\integracion\Validar-Asignacion4.ps1
+```
+
+Pruebas HTTP de los módulos anteriores más auditoría, SMTP real en Mailpit y persistencia:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\integracion\Validar-Practica5.ps1 -Auditoria
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\integracion\Validar-Practica5.ps1 -CoreOnly -Auditoria -Puerto 15195
+```
+
+Si Docker no puede asignar una red, los ejecutores aceptan `-SubredDocker` con un CIDR libre elegido por el operador. No usan el `.env` privado: preparan recursos propios desde `.env.example`. El verificador SQL provoca un fallo de inserción mediante un trigger exclusivamente en su catálogo nuevo, comprueba rollback y lo retira; no crea ese trigger en la aplicación ni en bases existentes. Usa dos contextos coordinados para concurrencia. No considera un fallo de compilación como prueba superada.
+
+Para persistencia manual, provoca eventos, consulta y conserva sus IDs; ejecuta `docker compose down` **sin `-v`** y `docker compose up -d` con el mismo proyecto/configuración. Vuelve a iniciar sesión si corresponde y consulta los mismos IDs: deben conservar campos y valores. No borres volúmenes. El archivo físico y SQL no forman una transacción distribuida: una caída antes de confirmar metadatos puede dejar un archivo huérfano; una subida confirmada guarda metadatos y auditoría juntos.
+
+La [bitácora de Asignación 4](docs/bitacora-asignacion-4.md) conserva instrucciones, decisiones y errores reales. No se ha creado ni publicado la etiqueta de esta asignación.
+
+### Resultados comprobados de esta implementación
+
+Build: **0 errores, 0 advertencias**. Suite final: **235 aprobadas, 0 fallidas, 0 omitidas**; incluye 21 casos nuevos de auditoría. SQL Server real: **22 comprobaciones aprobadas**. Sistema completo con `-Auditoria`: **309 comprobaciones / 190 HTTP**, sin fallos. CoreOnly con `-Auditoria`: **127 comprobaciones / 77 HTTP**, sin fallos. Se comprobaron ocho migraciones, los seis frentes acumulados y la persistencia de auditoría tras down/up; los archivos de las siete migraciones históricas permanecen intactos. [Resumen sanitizado](docs/evidencias/asignacion-4/resultados.json).
+
+Son ejecuciones locales de esta implementación en recursos nuevos; no resultados de una etiqueta Asignación 4 publicada. La revisión integral del 29/11/2026 repitió la suite, SQL, Docker y CoreOnly sobre las fuentes actuales y comprobó también por HTTP el rechazo 400 del rol inválido, sin cambio ni auditoría nueva. La compatibilidad con códigos históricos sin iniciador se comprobó con xUnit; los recorridos HTTP usaron códigos nuevos. Mailpit verifica recepción SMTP local, no entrega externa. Los detalles del error de migración y su corrección están en la bitácora.
+
+La [bitácora](docs/bitacora-asignacion-4.md) incluye la verificación personal RED/GREEN del estudiante y una comparación entre un registro SQL real y un commit real. Las [evidencias personales sanitizadas](docs/evidencias/asignacion-4/verificacion-personal.json) omiten rutas privadas y trazas. Ejecutar los recorridos de integración secuencialmente: bajo carga simultánea se observó un fallo del umbral de 15 segundos del verificador de credenciales; la repetición separada pasó sin cambiarlo. Los resultados definitivos y el intento fallido constan por separado en el resumen de evidencia.

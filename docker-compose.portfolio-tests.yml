@@ -1,0 +1,11 @@
+services:
+  portfolio-sql-probe:
+    profiles: [pruebas-portafolio]
+    build:
+      context: .
+      dockerfile: tests/integracion/PortafolioSqlProbe/Dockerfile
+    environment:
+      ConnectionStrings__DefaultConnection: 'Server=sqlserver,1433;Database=PortfolioProbe_${PORTFOLIO_PROBE_ID:?Define un identificador hexadecimal nuevo};User ID=sa;Password="${MSSQL_SA_PASSWORD:?Usa el ejemplo público de pruebas}";Encrypt=True;TrustServerCertificate=True;'
+    depends_on:
+      sqlserver:
+        condition: service_healthy

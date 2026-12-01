@@ -1,4 +1,4 @@
-﻿param([switch]$Local, [string]$MailpitPath, [int]$Puerto = 15094, [int]$PuertoCorreo = 18094, [int]$PuertoSmtp = 11094, [switch]$ProbarWeatherReal)
+param([switch]$Local, [string]$MailpitPath, [int]$Puerto = 15094, [int]$PuertoCorreo = 18094, [int]$PuertoSmtp = 11094, [switch]$ProbarWeatherReal, [string]$SubredDocker, [switch]$CoreOnly, [switch]$SoloFunciones, [switch]$Auditoria)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Net.Http
 $handler = [Net.Http.HttpClientHandler]::new()
@@ -6,6 +6,7 @@ $handler.UseProxy = $false # Todas las peticiones del script van a loopback.
 $http = [Net.Http.HttpClient]::new($handler)
 $http.Timeout = [TimeSpan]::FromSeconds(30)
 $raiz = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
+$migracionesEsperadas = @(Get-ChildItem "$raiz/backend/SISReservas.Api/Migrations" -Filter '*.cs' | Where-Object {$_.Name -match '^\d{14}_[^.]+\.cs$'}).Count
 $id = [guid]::NewGuid().ToString('N')
 $proyecto = "sisp5-$id"
 $base = "SISReservas_P5_$id"
@@ -115,7 +116,7 @@ function ProbarArranqueSql {
         foreach($trabajo in $trabajos){if($trabajo.State -eq 'Running'){Stop-Job $trabajo};Remove-Job $trabajo}
     }
     $sql='exec /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$MSSQL_SA_PASSWORD" -C -d "$1" -Q "SET NOCOUNT ON; SELECT COUNT(*) FROM __EFMigrationsHistory;" -h -1 -W -b'
-    Check 'Catalogo nuevo contiene las siete migraciones' ((Compose @('exec','-T','sqlserver','sh','-c',$sql,'sh',$catalogo)) -match '^\s*7')
+    Check 'Catalogo nuevo contiene las migraciones versionadas' ([int](Compose @('exec','-T','sqlserver','sh','-c',$sql,'sh',$catalogo)) -eq $migracionesEsperadas)
     $invalida=$conexion.Replace("Password=$claveDemo;","Password=$([guid]::NewGuid().ToString('N'));")
     $reloj=[Diagnostics.Stopwatch]::StartNew()
     $r=EjecutarProceso 'docker' ($prefijo+@('exec','-T','-e',"ConnectionStrings__DefaultConnection=$invalida",'api','dotnet','SISReservas.Api.dll','--procesar-correos')) '' 'sql-permanente' -DevolverResultado
@@ -217,6 +218,93 @@ function SqlLectura($consulta) {
     }
     return ($r -join '').Trim()
 }
+function ProbarFalloReporte([string]$token,[string]$ruta,[string]$tabla){
+    if($Local){throw 'Esta comprobación requiere SQL Server Docker aislado.'}
+    if($tabla -notin @('Reservas','SolicitudesPermiso')){throw 'Tabla no autorizada.'}
+    $objeto=SqlLectura "SELECT OBJECT_ID(N'dbo.$tabla');"
+    $bloqueo="SET XACT_ABORT ON; BEGIN TRAN; ALTER TABLE dbo.$tabla ADD [A3BloqueoTemporal] int NULL; WAITFOR DELAY '00:00:40'; ROLLBACK;"
+    $argumentos=@('compose','-p',$proyecto,'--env-file',"$evidencia/.env",'-f',"$evidencia/docker-compose.yml",'exec','-T','sqlserver','sh','-c','SQLCMDPASSWORD="$MSSQL_SA_PASSWORD" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -d SISReservasEspacios -Q "$1"','sh',$bloqueo)
+    $archivoFunciones=Join-Path $raiz 'tests/integracion/Validar-Practica5.ps1'
+    $trabajo=Start-Job -ScriptBlock {
+        param($archivo,$argv,$destino)
+        . $archivo -SoloFunciones
+        $evidencia=$destino
+        try {EjecutarProceso 'docker' $argv '' 'bloqueo-h02' -DevolverResultado}
+        finally {$http.Dispose()}
+    } -ArgumentList $archivoFunciones,$argumentos,$evidencia
+    try {
+        $reloj=[Diagnostics.Stopwatch]::StartNew()
+        do {
+            $ocupado=SqlLectura "SELECT COUNT(*) FROM sys.dm_tran_locks WHERE resource_database_id=DB_ID() AND resource_type='OBJECT' AND resource_associated_entity_id=$objeto AND request_mode='Sch-M' AND request_status='GRANT';"
+            if($ocupado -match '^1$'){break}
+            if($trabajo.State -eq 'Failed' -or $reloj.Elapsed.TotalSeconds -gt 20){throw 'No se confirmó el bloqueo SQL de auditoría.'}
+            Start-Sleep -Milliseconds 200
+        }while($true)
+        $peticion=[Net.Http.HttpRequestMessage]::new([Net.Http.HttpMethod]::Get,"http://localhost:$Puerto$ruta")
+        $peticion.Headers.Authorization=[Net.Http.Headers.AuthenticationHeaderValue]::new('Bearer',$token)
+        $peticion.Headers.Add('X-Dato-Sensible','marcador-sintetico-H02')
+        $respuesta=$null
+        try {
+            # El timeout SQL es 30s; el cliente debe esperar para observar la respuesta real.
+            $cliente=[Net.Http.HttpClient]::new($handler,$false);$cliente.Timeout=[TimeSpan]::FromSeconds(60)
+            try {$respuesta=$cliente.SendAsync($peticion).GetAwaiter().GetResult();$texto=$respuesta.Content.ReadAsStringAsync().GetAwaiter().GetResult()}
+            finally {$cliente.Dispose()}
+            Check 'H-02 pipeline real devuelve 503 ante timeout SQL' ([int]$respuesta.StatusCode -eq 503)
+            Check 'H-02 respuesta omite datos sensibles y detalles internos' ($texto -notmatch 'SqlException|/src/|SELECT|Authorization|marcador-sintetico-H02' -and !$texto.Contains($token) -and $texto -match 'message')
+        }finally{if($respuesta){$respuesta.Dispose()};$peticion.Dispose()}
+        $null=$trabajo | Wait-Job -Timeout 60
+        $resultado=$trabajo | Receive-Job -ErrorAction Stop
+        Check 'H-02 bloqueo SQL revertido correctamente' ($trabajo.State -eq 'Completed' -and $resultado.Codigo -eq 0 -and (SqlLectura "SELECT CASE WHEN COL_LENGTH('dbo.$tabla','A3BloqueoTemporal') IS NULL THEN 1 ELSE 0 END;") -match '^1$')
+        $null=Api GET $ruta 200 $null $token
+        Check 'H-02 reporte funciona tras recuperarse de persistencia' $true
+    }finally{
+        if($trabajo.State -eq 'Running'){$null=$trabajo | Wait-Job -Timeout 60}
+        if($trabajo.State -eq 'Running'){Stop-Job $trabajo}
+        Remove-Job $trabajo
+    }
+}
+function ProbarAuditoria([string]$admin,[string]$estandar,[switch]$SoloCore) {
+    $null=Api GET '/api/auditoria' 401
+    $null=Api GET '/api/auditoria' 403 $null $estandar
+    $null=Api GET '/api/auditoria?desde=2026-11-29&hasta=2026-11-28' 400 $null $admin
+    $null=Api GET '/api/auditoria?entidad=Inexistente' 400 $null $admin
+    $null=Api GET '/api/auditoria?desde=no-es-fecha' 400 $null $admin
+    $null=Api GET '/api/auditoria?usuarioId=no-es-guid' 400 $null $admin
+    $null=Api GET '/api/auditoria?pagina=0' 400 $null $admin
+    if(!$SoloCore){
+        # Cambio real, no repetir el rol actual del usuario.
+        $null=Api PUT "/api/users/$otro/role" 204 @{rol=1} $admin
+        $null=Api PUT "/api/users/$otro/role" 204 @{rol=2} $admin
+    }
+    $pagina=Api GET '/api/auditoria?tamanoPagina=100' 200 $null $admin
+    $acciones=@($pagina.registros.accion)
+    foreach($accion in @('AprobarSolicitud','RechazarSolicitud','SubirDocumento','DesactivarUsuario','ReactivarUsuario','RestablecerPassword')){
+        Check "A4 evento HTTP $accion" ($acciones -contains $accion)
+    }
+    if(!$SoloCore){foreach($accion in @('EliminarDocumento','CambiarRol','IniciarRestablecimiento')){Check "A4 evento HTTP $accion" ($acciones -contains $accion)}}
+    foreach($fila in $pagina.registros){
+        Check 'A4 registro completo UTC y valores distintos' ([bool]$fila.id -and [bool]$fila.actorId -and [bool]$fila.accion -and [bool]$fila.entidad -and [bool]$fila.entidadId -and $fila.fechaUtc -match 'Z$' -and [bool]$fila.valorAnterior -and [bool]$fila.valorNuevo -and $fila.valorAnterior -ne $fila.valorNuevo)
+        Check 'A4 snapshots no incluyen credenciales ni codigos' ($fila.valorAnterior -notmatch 'PasswordHash|TokenHash|sessionToken' -and $fila.valorNuevo -notmatch 'PasswordHash|TokenHash|sessionToken' -and !$fila.valorNuevo.Contains($clave) -and !$fila.valorNuevo.Contains($nueva))
+    }
+    $actor=$pagina.registros[0].actorId
+    $propias=Api GET "/api/auditoria?usuarioId=$actor&tamanoPagina=100" 200 $null $admin
+    Check 'A4 filtro actor' (@($propias.registros|Where-Object actorId -ne $actor).Count -eq 0 -and $propias.total -gt 0)
+    $docs=Api GET '/api/auditoria?entidad=Documento&tamanoPagina=100' 200 $null $admin
+    Check 'A4 filtro entidad con resultados distintos' ($docs.total -gt 0 -and $docs.total -lt $pagina.total -and @($docs.registros|Where-Object entidad -ne 'Documento').Count -eq 0)
+    $hoy=[DateTime]::UtcNow.ToString('yyyy-MM-dd')
+    $dia=Api GET "/api/auditoria?desde=$hoy&hasta=$hoy&tamanoPagina=100" 200 $null $admin
+    Check 'A4 fecha final incluye dia completo' ($dia.total -eq $pagina.total)
+    $vacio=Api GET '/api/auditoria?desde=2000-01-01&hasta=2000-01-01' 200 $null $admin
+    Check 'A4 rango sin datos' ($vacio.total -eq 0)
+    $idRegistro=$pagina.registros[0].id
+    $null=Api DELETE "/api/auditoria/$idRegistro" 404 $null $admin
+    $null=Api PUT "/api/auditoria/$idRegistro" 404 @{} $admin
+    $previo=$pagina.total
+    $null=Compose @('down');$null=Compose @('up','-d');EsperarApi
+    $persistidas=Api GET '/api/auditoria?tamanoPagina=100' 200 $null $admin
+    Check 'A4 auditoria persiste tras down up sin borrar volumen' ($persistidas.total -eq $previo -and @($persistidas.registros|Where-Object id -eq $idRegistro).Count -eq 1)
+}
+if($SoloFunciones){return}
 try {
     if(!$Local){
         $dockerRuta=ResolverEjecutable 'docker'
@@ -264,6 +352,11 @@ try {
         $composeTemporal = Join-Path $evidencia 'docker-compose.yml'
         $config = [IO.File]::ReadAllText($composeTemporal)
         $config = $config.Replace('    profiles: [inspeccion-correo]', "    entrypoint: ['sleep']`n    command: ['86400']")
+        if($SubredDocker){
+            if($SubredDocker -notmatch '^\d{1,3}(\.\d{1,3}){3}/\d{1,2}$'){throw 'SubredDocker debe ser CIDR IPv4.'}
+            $config += "`nnetworks:`n  default:`n    ipam:`n      config:`n        - subnet: $SubredDocker`n"
+        }
+        if($CoreOnly){$config=$config.Replace('      dockerfile: backend/SISReservas.Api/Dockerfile', "      dockerfile: backend/SISReservas.Api/Dockerfile`n      args:`n        BUILD_CONFIGURATION: CoreOnly")}
         [IO.File]::WriteAllText($composeTemporal, $config)
         EnvLocal 'APP_PORT' "$Puerto"
         EnvLocal 'SMTP_HOST' 'mailpit'
@@ -324,6 +417,47 @@ try {
     $o=(Api POST '/api/auth/login' 200 @{email=$cuentas.dos.Email;password=$clave}).sessionToken
     $null=Api GET '/api/permission-requests/pending' 403 $null $u
     $null=Api GET '/api/permission-requests/pending' 200 $null $a
+    if($CoreOnly){
+        Check 'H-03 Swagger conserva Core y no publica Reservas' (!$swagger.paths.'/api/reservas' -and !$swagger.paths.'/api/reportes/reservas' -and [bool]$swagger.paths.'/api/reportes/solicitudes' -and [bool]$swagger.paths.'/api/documentos')
+        $sol=Api POST '/api/permission-requests' 201 @{permiso=3} $u
+        $null=Api POST "/api/permission-requests/$($sol.id)/approve" 200 $null $a
+        $null=Api POST "/api/permission-requests/$($sol.id)/approve" 409 $null $a
+        $otra=Api POST '/api/permission-requests' 201 @{permiso=3} $o
+        $null=Api POST "/api/permission-requests/$($otra.id)/reject" 200 @{motivoRechazo='Prueba CoreOnly'} $a
+        $null=Api POST "/api/permission-requests/$($otra.id)/approve" 409 $null $a
+        $bandeja=Api GET '/api/notificaciones' 200 $null $u
+        Check 'H-03 Core ejecuta notificaciones reales de permisos' ($bandeja.notificaciones.Count -ge 1)
+        $idNotificacion=$bandeja.notificaciones[0].id
+        $null=Api PATCH "/api/notificaciones/$idNotificacion/leida" 404 $null $o
+        $null=Api PATCH "/api/notificaciones/$idNotificacion/leida" 204 $null $u
+        $null=Api PUT '/api/notificaciones/preferencias' 200 @{correoHabilitado=$false} $u
+        $rangoCore='?inicio='+[uri]::EscapeDataString([DateTime]::UtcNow.AddDays(-1).ToString('o'))+'&fin='+[uri]::EscapeDataString([DateTime]::UtcNow.AddDays(1).ToString('o'))
+        $reporte=Api GET "/api/reportes/solicitudes$rangoCore" 200 $null $u
+        Check 'H-03 Core ejecuta reporte SQL propio' ($reporte.total -eq 1)
+        $null=Api GET '/api/reportes/solicitudes?inicio=2026-01-01T00:00:00Z&fin=2026-01-01T00:00:00Z' 400 $null $u
+        ProbarFalloReporte $u "/api/reportes/solicitudes$rangoCore" 'SolicitudesPermiso'
+        $archivo=Join-Path $evidencia 'documento-core.txt';[IO.File]::WriteAllText($archivo,'Persistencia CoreOnly')
+        $doc=Api POST '/api/documentos' 201 $null $u @{archivo=Get-Item $archivo}
+        $contenido=Api GET "/api/documentos/$($doc.id)/descargar" 200 $null $u
+        $null=Api GET "/api/documentos/$($doc.id)/descargar" 404 $null $o
+        $antes=@((Buzon '/api/v1/messages').messages.ID)
+        $null=Api POST '/api/passwords/recovery' 200 @{email=$cuentas.uno.Email}
+        $msg=Mensaje $cuentas.uno.Email $antes
+        $codigo=[regex]::Match($msg.Text,'Código de recuperación: (\S+)').Groups[1].Value
+        Check 'H-03 Core recibe recuperación SMTP con correo opcional desactivado' (![string]::IsNullOrEmpty($codigo))
+        $null=Api POST '/api/passwords/reset' 200 @{token=$codigo;nuevaPassword=$nueva}
+        $null=Api POST '/api/passwords/reset' 400 @{token=$codigo;nuevaPassword=$nueva}
+        $null=Api GET '/api/auth/me' 401 $null $u
+        $u=(Api POST '/api/auth/login' 200 @{email=$cuentas.uno.Email;password=$nueva}).sessionToken
+        Check 'H-03 Core conserva las migraciones versionadas' ([int](SqlLectura 'SELECT COUNT(*) FROM __EFMigrationsHistory;') -eq $migracionesEsperadas)
+        $null=Compose @('down');$null=Compose @('up','-d');EsperarApi
+        Check 'H-03 Core documento persiste idéntico tras down up' ((Api GET "/api/documentos/$($doc.id)/descargar" 200 $null $u) -ceq $contenido)
+        Check 'H-03 Core preferencias persisten' (!(Api GET '/api/notificaciones/preferencias' 200 $null $u).correoHabilitado)
+        Check 'H-03 Core reporte persiste' ((Api GET "/api/reportes/solicitudes$rangoCore" 200 $null $u).total -eq 1)
+        if($Auditoria){ProbarAuditoria $a $u -SoloCore}
+        Write-Host "CoreOnly real validado. Evidencia: $evidencia"
+        return
+    }
     $espacios=Api GET '/api/reservas/espacios' 200 $null $u
     $espacio=$espacios[0].id
     $inicio=[datetime]::UtcNow.Date.AddDays(1).AddHours(12);$fin=$inicio.AddHours(1)
@@ -400,7 +534,7 @@ try {
     for($i=0;$i -lt 5;$i++){$null=Api POST '/api/auth/login' 401 @{email=$cuentas.bloqueo.Email;password='Incorrecta123'}}
     $bloqueo=Api POST '/api/auth/login' 200 @{email=$cuentas.bloqueo.Email;password=$clave}
     Check 'Bloqueo sin sesión' ([string]::IsNullOrEmpty($bloqueo.sessionToken))
-    Check 'Siete migraciones SQL' ((SqlLectura 'SELECT COUNT(*) FROM __EFMigrationsHistory;') -match '^7')
+    Check 'Migraciones SQL del codigo actual' ([int](SqlLectura 'SELECT COUNT(*) FROM __EFMigrationsHistory;') -eq $migracionesEsperadas)
 
     # Práctica 5: cuentas ficticias activadas por SMTP y SQL del proyecto aislado.
     $a=(Api POST '/api/auth/login' 200 @{email=$cuentas.admin.Email;password=$clave}).sessionToken
@@ -499,6 +633,8 @@ try {
     $null=Api GET '/api/reportes/solicitudes?inicio=2026-01-01&fin=2026-01-01' 400 $null $u
     $null=Api GET '/api/reportes/reservas?inicio=2026-01-01&fin=2026-01-01' 400 $null $u
 
+    if(!$Local){ProbarFalloReporte $u ("/api/reportes/reservas$rango") 'Reservas'}
+
     if(!$Local){
         # Pausar solo el despachador del proyecto aislado para controlar los intentos.
         EnvLocal 'EmailDispatcher__Enabled' 'false'
@@ -562,6 +698,8 @@ try {
             Check "Ciclo ${ciclo}: documento persiste" ((Api GET "/api/documentos/$($persistente.id)/descargar" 200 $null $u) -ceq [Convert]::ToBase64String([IO.File]::ReadAllBytes($archivo)))
         }
     }
+
+    if($Auditoria){ProbarAuditoria $a $u}
 
     $cobertura=foreach($p in $swagger.paths.PSObject.Properties){foreach($m in $p.Value.PSObject.Properties){
         $patron='^'+(($p.Name -split '/' | ForEach-Object {

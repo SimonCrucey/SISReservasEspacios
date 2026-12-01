@@ -1,0 +1,13 @@
+{
+  "fecha": "2026-11-29",
+  "realizadaPor": "Agente, entorno ficticio aislado",
+  "httpEsperado": 400,
+  "httpObtenido": 400,
+  "mensaje": "Rol inválido.",
+  "rolSinCambios": true,
+  "sinNuevoRegistroAuditoria": true,
+  "autenticacion": "Login legitimo tras recuperacion SMTP local; secretos omitidos",
+  "arranqueCorrecto": "Compose con SQL healthy y puerto de pruebas explicito",
+  "intentoAuxiliarPrevio": "docker start sin dependencia healthy no estuvo disponible; no se considera aprobado",
+  "codigoProduccionModificado": false
+}
