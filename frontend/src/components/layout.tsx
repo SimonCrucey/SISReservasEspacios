@@ -1,5 +1,5 @@
 import { BRAND } from "../lib/brand";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import {
   Link,
   NavLink,
@@ -23,7 +23,6 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Search,
-  Command,
   Sun,
   Moon,
   Monitor,
@@ -34,7 +33,7 @@ import { useAuth } from "../app/auth";
 import { useTheme, type Theme } from "../app/theme";
 import { useApiQuery } from "../app/queries";
 import type { Inbox } from "../lib/types";
-import { Button, Dialog, IconButton, SearchField, useAction, cx } from "./ui";
+import { Dialog, IconButton, SearchField, useAction, cx } from "./ui";
 export const navigation = [
   { path: "/", label: "Resumen", icon: LayoutDashboard, group: "GENERAL" },
   {

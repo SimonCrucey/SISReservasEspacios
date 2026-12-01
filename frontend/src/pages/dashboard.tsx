@@ -17,14 +17,7 @@ import {
 import { useAuth } from "../app/auth";
 import { useApiQuery } from "../app/queries";
 import { api, queryString } from "../lib/api";
-import {
-  calendarRange,
-  dateTime,
-  localDay,
-  monthRange,
-  number,
-  shortDate,
-} from "../lib/dates";
+import { calendarRange, dateTime, monthRange, shortDate } from "../lib/dates";
 import type {
   AuditPage,
   Booking,
@@ -46,7 +39,6 @@ import {
   PageHeader,
   QueryStatus,
   SectionTitle,
-  Skeleton,
   StateBadge,
   Table,
 } from "../components/ui";

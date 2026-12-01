@@ -11,21 +11,18 @@ import {
   Search,
   Volleyball,
 } from "lucide-react";
-import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../app/auth";
 import SpaceManagement from "../components/space-management";
 import { useApiQuery } from "../app/queries";
 import { api, queryString } from "../lib/api";
 import { localInput, validInterval } from "../lib/dates";
 import type {
-  Space,
   SpaceDetail,
   PageResult,
   WeatherRecommendation,
 } from "../lib/types";
 import { spaceTypes } from "../lib/types";
 import {
-  Alert,
   Badge,
   Button,
   Card,

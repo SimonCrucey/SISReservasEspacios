@@ -4,7 +4,6 @@ import { useApiQuery } from "../app/queries";
 import { calendarRange, monthRange, number } from "../lib/dates";
 import { queryString } from "../lib/api";
 import type { RequestReport, BookingReport } from "../lib/types";
-import { bookingStates } from "../lib/types";
 import { HoursChart, StatusChart } from "../components/charts";
 import {
   Alert,

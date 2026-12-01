@@ -8,7 +8,6 @@ import {
   Badge,
   Button,
   Card,
-  Confirm,
   PageHeader,
   QueryStatus,
   SearchField,

@@ -38,7 +38,6 @@ import type {
 import { bookingStates } from "../lib/types";
 import {
   Alert,
-  Badge,
   Button,
   Card,
   Confirm,
@@ -197,7 +196,7 @@ export default function Bookings() {
   }
   async function create(e: FormEvent) {
     e.preventDefault();
-    const ok = await action.run(async () => {
+    await action.run(async () => {
       const interval = validInterval(start, end);
       if (!space) throw new Error("Selecciona un espacio.");
       await api("/reservas", {
@@ -212,7 +211,7 @@ export default function Bookings() {
   async function transition() {
     if (!confirm) return;
     const op = confirm;
-    const ok = await action.run(
+    await action.run(
       async () => {
         const result = await api<Booking>(`/reservas/${op.id}/${op.op}`, {
           method: "POST",

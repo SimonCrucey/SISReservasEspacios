@@ -8,7 +8,6 @@ import { permissions, type PermissionRequest } from "../lib/types";
 import {
   Button,
   Card,
-  Confirm,
   Dialog,
   Field,
   PageHeader,
@@ -18,7 +17,6 @@ import {
   StateBadge,
   Table,
   useAction,
-  Empty,
 } from "../components/ui";
 export default function Permissions() {
   const { user } = useAuth();

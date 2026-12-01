@@ -5,7 +5,6 @@ import { dateTime } from "../lib/dates";
 import { auditDiff } from "../lib/audit";
 import type { AuditPage, AuditRecord, ManagedUser } from "../lib/types";
 import {
-  Badge,
   Button,
   Card,
   CopyId,

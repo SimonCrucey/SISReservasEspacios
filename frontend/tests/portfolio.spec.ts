@@ -134,10 +134,12 @@ async function shot(page: Page, name: string) {
 test.describe.configure({ mode: "serial" });
 test.beforeAll(async ({ request }) => {
   if (
-    !project.startsWith("portfolio-") ||
+    !/^portfolio-|^nexspace-final-[0-9]{8}$/.test(project) ||
     new URL(apiUrl).hostname !== "127.0.0.1"
   )
-    throw Error("La suite solo admite proyectos portfolio- y API en 127.0.0.1");
+    throw Error(
+      "La suite solo admite proyectos aislados portfolio- o nexspace-final-AAAAMMDD y API en 127.0.0.1",
+    );
   const label = docker([
     "inspect",
     `${project}-sqlserver-1`,
@@ -198,6 +200,8 @@ test("registro, SMTP recibido, activación de un uso e inicio de sesión", async
       .filter({ hasText: /cuenta|activad|recuperación|contraseña/i }),
   ).toBeVisible();
   const message = await latestMail(standard.email);
+  expect(message.From.Name).toBe("NexSpace");
+  await expect(page).toHaveTitle(/NexSpace/);
   const link = activation(message);
   await page.goto("/activar");
   await page.getByLabel("Enlace de activación").fill(link);
@@ -588,11 +592,6 @@ test("recuperación SMTP, contraseña anterior rechazada y sesión previa revoca
       .getByRole("status")
       .filter({ hasText: /cuenta|activad|recuperación|contraseña/i }),
   ).toBeVisible();
-  const count = mail("messages").messages.filter(
-    (m: any) =>
-      m.To?.some((x: any) => x.Address === standard.email) &&
-      String(m.Subject).toLowerCase().includes("recuper"),
-  ).length;
   const message = await latestMail(standard.email, beforeRecovery);
   const code = resetCode(message);
   await page.goto("/restablecer");
@@ -972,7 +971,7 @@ test("persistencia real después de detener y levantar el proyecto aislado", asy
   request,
 }) => {
   test.setTimeout(180000);
-  if (!project.startsWith("portfolio-"))
+  if (!/^portfolio-|^nexspace-final-[0-9]{8}$/.test(project))
     throw Error("Solo se permiten proyectos de prueba portfolio-");
   const env = {
     ...process.env,
