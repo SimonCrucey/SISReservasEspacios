@@ -20,7 +20,7 @@ El objetivo es ejecutar y evaluar el backend con Docker Compose, sin instalar .N
 
 ## Stack y estructura
 
-C# y ASP.NET Core **.NET 10**, EF Core SQL Server **10.0.12**, SQL Server **2022**, Swagger/Swashbuckle, Docker Compose, SMTP/Mailpit y xUnit **2.9.3**. Las versiones de paquetes están en [API](backend/SISReservas.Api/SISReservas.Api.csproj) y [pruebas](tests/SISReservas.Api.Tests/SISReservas.Api.Tests.csproj).
+C# y ASP.NET Core **.NET 10**, EF Core SQL Server **10.0.12**, SQL Server **2022**, Swagger/Swashbuckle, Docker Compose, SMTP/Mailpit y xUnit **2.9.3**. Las versiones de paquetes están en [API](../../backend/SISReservas.Api/SISReservas.Api.csproj) y [pruebas](../../tests/SISReservas.Api.Tests/SISReservas.Api.Tests.csproj).
 
 ```text
 backend/SISReservas.Api/
@@ -106,7 +106,7 @@ No añadas `-v`. Se conservan los volúmenes; Mailpit no conserva su buzón tras
 
 ## Variables de entorno
 
-[.env.example](.env.example) es la plantilla pública; `.env` es privado, está ignorado por Git y excluido del contexto Docker. No incluyas contraseñas, tokens, claves ni correos privados en commits o capturas. Las variables exportadas en PowerShell tienen prioridad sobre `.env` al interpolar Compose: evita valores heredados de otras pruebas.
+[.env.example](../../.env.example) es la plantilla pública; `.env` es privado, está ignorado por Git y excluido del contexto Docker. No incluyas contraseñas, tokens, claves ni correos privados en commits o capturas. Las variables exportadas en PowerShell tienen prioridad sobre `.env` al interpolar Compose: evita valores heredados de otras pruebas.
 
 | Variable de la plantilla | Uso |
 | --- | --- |
@@ -138,7 +138,7 @@ La API aplica automáticamente las migraciones pendientes **antes de atender HTT
 
 El healthcheck comprueba `master`; el catálogo de la aplicación puede seguir recuperándose. `DatabaseStartup` espera estado y acceso efectivo, con plazo total acotado y un bloqueo de sesión en `master` que serializa creación y migración entre instancias. Conserva el bloqueo propio de EF y no utiliza `EnsureCreated`. Requiere acceso a `master` y permisos de migración. Credenciales rechazadas en master, catálogo offline y errores conocidos de permisos/esquema fallan explícitamente. Un acceso al catálogo todavía indisponible tras autenticar en master se espera hasta el límite.
 
-Las siete migraciones versionadas en [Migrations](backend/SISReservas.Api/Migrations) se aplican en este orden:
+Las siete migraciones versionadas en [Migrations](../../backend/SISReservas.Api/Migrations) se aplican en este orden:
 
 | Identificador | Alcance |
 | --- | --- |
@@ -287,7 +287,7 @@ presentación; no debe sumar o restar horas manualmente.
 
 Pendiente permite Confirmada o Cancelada. Confirmada permite Completada o Cancelada. Cancelada y Completada son terminales. Completar es una operación interna posterior al fin del intervalo y carece de endpoint público. Una transición inválida rechaza el cambio y conserva el estado.
 
-Consulta las tablas, condiciones y cobertura de pruebas en [máquina de estados](docs/maquina-de-estados.md).
+Consulta las tablas, condiciones y cobertura de pruebas en [máquina de estados](../../docs/maquina-de-estados.md).
 
 ### Documentos
 
@@ -458,7 +458,7 @@ Usa Swagger, la captura Mailpit y las dos cuentas activadas:
 7. Consulta ambos reportes con rangos UTC que contengan las solicitudes recién creadas y el intervalo de las reservas. Los ejemplos de fechas son ilustrativos: ajusta las fechas al momento de evaluación. Compara Admin global y Estándar propio, otro rango y un rango vacío.
 8. Completa los seis frentes acumulados: registro/activación por cola SMTP; login/logout y 403; recuperación; permisos y transición inválida; reserva válida/prohibida; documento persistente tras down/up.
 
-Los criterios previos están en [AGENTS.md](AGENTS.md) y [criterios de aceptación](docs/criterios-notificaciones-reportes.md). La correspondencia entre requisitos, pruebas y resultados está en [verificación de Práctica 5](docs/verificacion-practica-5.md).
+Los criterios previos están en [AGENTS.md](../../AGENTS.md) y [criterios de aceptación](../../docs/criterios-notificaciones-reportes.md). La correspondencia entre requisitos, pruebas y resultados está en [verificación de Práctica 5](../../docs/verificacion-practica-5.md).
 
 ## Pruebas automatizadas
 
@@ -506,7 +506,7 @@ El script versionado:
 
 No es requisito ejecutar el modo opcional `-Local` ni `-ProbarWeatherReal` para esta regresión. Por defecto prueba el rechazo controlado de WeatherAPI sin clave; una consulta real al proveedor requiere una clave privada y cobertura horaria válida.
 
-La auditoría del commit publicado `0b887deaa22e61de44ca91b2e83e99d2feadb033` pasó **243 comprobaciones, 172 peticiones HTTP y 38 rutas/métodos, sin fallos**. Su recorrido guiado adicional ejecutó **127 peticiones HTTP**; verificó siete migraciones y cinco ciclos automatizados de persistencia. Incluyó recepción SMTP local y los seis frentes acumulados; no demuestra entrega a buzones externos. El detalle y la evolución histórica de resultados están en [la evidencia documentada](docs/verificacion-practica-5.md). Estos resultados corresponden a la versión validada de Práctica 5; las comprobaciones nuevas de esta integración se identifican por separado.
+La auditoría del commit publicado `0b887deaa22e61de44ca91b2e83e99d2feadb033` pasó **243 comprobaciones, 172 peticiones HTTP y 38 rutas/métodos, sin fallos**. Su recorrido guiado adicional ejecutó **127 peticiones HTTP**; verificó siete migraciones y cinco ciclos automatizados de persistencia. Incluyó recepción SMTP local y los seis frentes acumulados; no demuestra entrega a buzones externos. El detalle y la evolución histórica de resultados están en [la evidencia documentada](../../docs/verificacion-practica-5.md). Estos resultados corresponden a la versión validada de Práctica 5; las comprobaciones nuevas de esta integración se identifican por separado.
 
 **Validación nueva de la integración (23/11/2026).** El script completo ejecutado con Windows PowerShell 5.1 terminó con código 0: **243 comprobaciones aprobadas, 0 fallidas, 172 peticiones HTTP y 38/38 rutas/métodos cubiertos**. Se verificaron las siete migraciones, Swagger HTTP 200, recepción SMTP local, reintentos y concurrencia, precisión de reportes, UTC y **cinco ciclos de persistencia**. La consulta de migraciones de esta guía también se ejecutó literalmente en PowerShell 5.1 contra ese SQL aislado y devolvió siete filas con código 0. El proyecto de prueba fue `sisp5-19cfdf3d38954d04985037fd594e98fb`; sus resultados y cobertura quedaron en la carpeta temporal que imprimió el script, sin incorporarse a Git. No se repitió el recorrido guiado histórico de 127 peticiones ni una consulta con clave real a WeatherAPI; tampoco se afirma entrega SMTP externa.
 
@@ -579,7 +579,7 @@ dotnet run --project backend/SISReservas.Api --launch-profile http
 
 Consulta el buzón local en http://localhost:8025 y ejecuta los mismos flujos de Swagger. Esta captura opcional requiere Docker; si deseas prescindir de él por completo, proporciona un SMTP instalado por el operador y configura sus datos privados. No se instala ningún servidor desde esta guía. Usa Ctrl+C para detener los procesos iniciados en sus terminales.
 
-Las variables `$env:...` son de la terminal actual: no modifican configuración global. Al cerrar esa terminal dejan de aplicarse a procesos nuevos. No guardes secretos en `launchSettings.json`. Los procedimientos largos anteriores están archivados en [la guía acumulada](docs/entregas/guia-acumulada-practica-4.md); sus rutas y pendientes reflejan su etapa histórica.
+Las variables `$env:...` son de la terminal actual: no modifican configuración global. Al cerrar esa terminal dejan de aplicarse a procesos nuevos. No guardes secretos en `launchSettings.json`. Los procedimientos largos anteriores están archivados en [la guía acumulada](../../docs/entregas/guia-acumulada-practica-4.md); sus rutas y pendientes reflejan su etapa histórica.
 
 ## Solución de problemas
 
@@ -603,26 +603,26 @@ El protocolo SMTP no comparte transacción con SQL: si el servidor acepta el men
 
 ## Documentación complementaria e historial
 
-Para el comportamiento actual prioriza este README, [criterios de Práctica 5](docs/criterios-notificaciones-reportes.md) y [verificación de Práctica 5](docs/verificacion-practica-5.md). La máquina de estados sigue vigente. Las guías de fases y el archivo acumulado conservan evidencias históricas: sus frases de SMTP pendiente o ausencia de reclamos distribuidos no describen la implementación actual.
+Para el comportamiento actual prioriza este README, [criterios de Práctica 5](../../docs/criterios-notificaciones-reportes.md) y [verificación de Práctica 5](../../docs/verificacion-practica-5.md). La máquina de estados sigue vigente. Las guías de fases y el archivo acumulado conservan evidencias históricas: sus frases de SMTP pendiente o ausencia de reclamos distribuidos no describen la implementación actual.
 
 | Entrega | Etiqueta Git | Funcionalidades | Documentación |
 | --- | --- | --- | --- |
-| Asignación 1 | `asignacion-1` | Control de acceso | [Bitácora](docs/bitacora-asignacion-1.md) |
-| Práctica 1 | `practica-1` | Estructura del proyecto y entidades | [Guía histórica](docs/entregas/guia-acumulada-practica-4.md) y README de la etiqueta |
-| Asignación 2 | `asignacion-2` | Gestión de permisos y persistencia | [Bitácora](docs/bitacora-asignacion-2.md) |
-| Práctica 2 | `practica-2`, defectos 1 a 6 | Pruebas y mutantes de permisos | [Defectos históricos](docs/entregas/guia-acumulada-practica-4.md#práctica-2-defectos-históricos-de-gestión-de-permisos) |
-| Práctica 3 | `practica-3`, defectos 1 a 4 | Reservas, estados e integración con permisos | [Defectos y evidencias](docs/entregas/guia-acumulada-practica-4.md#defectos) |
-| Práctica 4 | `practica-4` | Documentos, Docker, persistencia y WeatherAPI | [Guía publicada y evidencias acumuladas](docs/entregas/guia-acumulada-practica-4.md) |
-| Práctica 5 | [`practica-5`](https://github.com/SimonCrucey/SISReservasEspacios/tree/practica-5) (publicada) | Notificaciones, cola robusta y reportes | [Criterios](docs/criterios-notificaciones-reportes.md), [verificación](docs/verificacion-practica-5.md) |
+| Asignación 1 | `asignacion-1` | Control de acceso | [Bitácora](../../docs/bitacora-asignacion-1.md) |
+| Práctica 1 | `practica-1` | Estructura del proyecto y entidades | [Guía histórica](../../docs/entregas/guia-acumulada-practica-4.md) y README de la etiqueta |
+| Asignación 2 | `asignacion-2` | Gestión de permisos y persistencia | [Bitácora](../../docs/bitacora-asignacion-2.md) |
+| Práctica 2 | `practica-2`, defectos 1 a 6 | Pruebas y mutantes de permisos | [Defectos históricos](../../docs/entregas/guia-acumulada-practica-4.md#práctica-2-defectos-históricos-de-gestión-de-permisos) |
+| Práctica 3 | `practica-3`, defectos 1 a 4 | Reservas, estados e integración con permisos | [Defectos y evidencias](../../docs/entregas/guia-acumulada-practica-4.md#defectos) |
+| Práctica 4 | `practica-4` | Documentos, Docker, persistencia y WeatherAPI | [Guía publicada y evidencias acumuladas](../../docs/entregas/guia-acumulada-practica-4.md) |
+| Práctica 5 | [`practica-5`](https://github.com/SimonCrucey/SISReservasEspacios/tree/practica-5) (publicada) | Notificaciones, cola robusta y reportes | [Criterios](../../docs/criterios-notificaciones-reportes.md), [verificación](../../docs/verificacion-practica-5.md) |
 
 Los nombres completos de los mutantes son `practica-2-defecto-N` (N=1…6) y `practica-3-defecto-N` (N=1…4). Cada etiqueta conserva su versión evaluable. La guía archivada mantiene tablas detectoras, hashes, auditorías, evidencia SMTP y limitaciones de sus respectivas etapas. Sus afirmaciones históricas se interpretan en ese contexto.
 
 La referencia histórica de Práctica 4 es `64125eb9c74ab5811edb47cfaabf88dc23f32ddb`.
 
-- [Máquina de estados y cobertura](docs/maquina-de-estados.md).
-- [Control de acceso y SMTP local](docs/control-acceso-local.md).
-- [Auditoría de Práctica 3](docs/auditoria-practica-3.md).
-- [Verificación de fase 4](docs/verificacion-fase-4.md).
-- [Verificación de fase 6](docs/verificacion-fase-6.md).
-- [Evidencia funcional HTTP/SQL de fase 6](docs/evidencia-fase-6.json).
-- [Archivo de entregas y procedimientos anteriores](docs/entregas/guia-acumulada-practica-4.md).
+- [Máquina de estados y cobertura](../../docs/maquina-de-estados.md).
+- [Control de acceso y SMTP local](../../docs/control-acceso-local.md).
+- [Auditoría de Práctica 3](../../docs/auditoria-practica-3.md).
+- [Verificación de fase 4](../../docs/verificacion-fase-4.md).
+- [Verificación de fase 6](../../docs/verificacion-fase-6.md).
+- [Evidencia funcional HTTP/SQL de fase 6](../../docs/evidencia-fase-6.json).
+- [Archivo de entregas y procedimientos anteriores](../../docs/entregas/guia-acumulada-practica-4.md).

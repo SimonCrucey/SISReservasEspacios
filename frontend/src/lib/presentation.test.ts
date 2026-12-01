@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 import { ApiError, errorText } from "./api";
 import { BRAND } from "./brand";
@@ -64,4 +65,10 @@ describe("Mensajes de producto", () => {
     expect(BRAND.name).toBe("NexSpace");
     expect(BRAND.subtitle).toBe("Gestión inteligente de espacios y recursos");
   });
+});
+
+it("decoración de autenticación usa la identidad nueva", () => {
+  const css = readFileSync("src/styles.css", "utf8");
+  expect(css).not.toContain('content: "S /"');
+  expect(css).toContain('content: "N"');
 });

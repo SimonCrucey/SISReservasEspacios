@@ -1574,7 +1574,7 @@ tbody tr:hover {
     50px 50px 0 0 var(--border);
 }
 .auth-art:after {
-  content: "S /";
+  content: "N";
   position: absolute;
   font-size: 68px;
   letter-spacing: -8px;
@@ -2044,7 +2044,7 @@ tbody tr:hover {
     50px 50px 0 0 var(--border);
 }
 .auth-illustration:after {
-  content: "S /";
+  content: "N";
   position: absolute;
   font-size: 68px;
   letter-spacing: -8px;

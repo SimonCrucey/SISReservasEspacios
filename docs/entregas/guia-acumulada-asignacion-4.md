@@ -20,7 +20,7 @@ El objetivo es ejecutar y evaluar el backend con Docker Compose, sin instalar .N
 
 ## Stack y estructura
 
-C# y ASP.NET Core **.NET 10**, EF Core SQL Server **10.0.12**, SQL Server **2022**, Swagger/Swashbuckle, Docker Compose, SMTP/Mailpit y xUnit **2.9.3**. Las versiones de paquetes están en [API](backend/SISReservas.Api/SISReservas.Api.csproj) y [pruebas](tests/SISReservas.Api.Tests/SISReservas.Api.Tests.csproj).
+C# y ASP.NET Core **.NET 10**, EF Core SQL Server **10.0.12**, SQL Server **2022**, Swagger/Swashbuckle, Docker Compose, SMTP/Mailpit y xUnit **2.9.3**. Las versiones de paquetes están en [API](../../backend/SISReservas.Api/SISReservas.Api.csproj) y [pruebas](../../tests/SISReservas.Api.Tests/SISReservas.Api.Tests.csproj).
 
 ```text
 backend/SISReservas.Api/
@@ -106,7 +106,7 @@ No añadas `-v`. Se conservan los volúmenes; Mailpit no conserva su buzón tras
 
 ## Variables de entorno
 
-[.env.example](.env.example) es la plantilla pública; `.env` es privado, está ignorado por Git y excluido del contexto Docker. No incluyas contraseñas, tokens, claves ni correos privados en commits o capturas. Las variables exportadas en PowerShell tienen prioridad sobre `.env` al interpolar Compose: evita valores heredados de otras pruebas.
+[.env.example](../../.env.example) es la plantilla pública; `.env` es privado, está ignorado por Git y excluido del contexto Docker. No incluyas contraseñas, tokens, claves ni correos privados en commits o capturas. Las variables exportadas en PowerShell tienen prioridad sobre `.env` al interpolar Compose: evita valores heredados de otras pruebas.
 
 | Variable de la plantilla | Uso |
 | --- | --- |
@@ -138,7 +138,7 @@ La API aplica automáticamente las migraciones pendientes **antes de atender HTT
 
 El healthcheck comprueba `master`; el catálogo de la aplicación puede seguir recuperándose. `DatabaseStartup` espera estado y acceso efectivo, con plazo total acotado y un bloqueo de sesión en `master` que serializa creación y migración entre instancias. Conserva el bloqueo propio de EF y no utiliza `EnsureCreated`. Requiere acceso a `master` y permisos de migración. Credenciales rechazadas en master, catálogo offline y errores conocidos de permisos/esquema fallan explícitamente. Un acceso al catálogo todavía indisponible tras autenticar en master se espera hasta el límite.
 
-Las ocho migraciones versionadas en [Migrations](backend/SISReservas.Api/Migrations) se aplican en este orden:
+Las ocho migraciones versionadas en [Migrations](../../backend/SISReservas.Api/Migrations) se aplican en este orden:
 
 | Identificador | Alcance |
 | --- | --- |
@@ -288,7 +288,7 @@ presentación; no debe sumar o restar horas manualmente.
 
 Pendiente permite Confirmada o Cancelada. Confirmada permite Completada o Cancelada. Cancelada y Completada son terminales. Completar es una operación interna posterior al fin del intervalo y carece de endpoint público. Una transición inválida rechaza el cambio y conserva el estado.
 
-Consulta las tablas, condiciones y cobertura de pruebas en [máquina de estados](docs/maquina-de-estados.md).
+Consulta las tablas, condiciones y cobertura de pruebas en [máquina de estados](../../docs/maquina-de-estados.md).
 
 ### Documentos
 
@@ -459,7 +459,7 @@ Usa Swagger, la captura Mailpit y las dos cuentas activadas:
 7. Consulta ambos reportes con rangos UTC que contengan las solicitudes recién creadas y el intervalo de las reservas. Los ejemplos de fechas son ilustrativos: ajusta las fechas al momento de evaluación. Compara Admin global y Estándar propio, otro rango y un rango vacío.
 8. Completa los seis frentes acumulados: registro/activación por cola SMTP; login/logout y 403; recuperación; permisos y transición inválida; reserva válida/prohibida; documento persistente tras down/up.
 
-Los criterios previos están en [AGENTS.md](AGENTS.md) y [criterios de aceptación](docs/criterios-notificaciones-reportes.md). La correspondencia entre requisitos, pruebas y resultados está en [verificación de Práctica 5](docs/verificacion-practica-5.md).
+Los criterios previos están en [AGENTS.md](../../AGENTS.md) y [criterios de aceptación](../../docs/criterios-notificaciones-reportes.md). La correspondencia entre requisitos, pruebas y resultados está en [verificación de Práctica 5](../../docs/verificacion-practica-5.md).
 
 ## Pruebas automatizadas
 
@@ -473,7 +473,7 @@ dotnet test SISReservasEspacios.slnx
 
 El **comando único de suite** es `dotnet test SISReservasEspacios.slnx`; restaura y compila si hace falta. No levanta la API. Los proyectos de prueba usan EF InMemory y SMTP de loopback: no necesitan una base SQL, Docker, claves meteorológicas ni un SMTP externo. InMemory no sustituye las pruebas de SQL Server real.
 
-La base histórica de Práctica 5 pasó **207 pruebas**. El cierre inicial de Asignación 3 incorporó cinco casos: una prueba de lectura concurrente, dos casos de errores controlados y dos de independencia/modelo EF. Aquella ejecución inicial pasó **212 aprobadas, 0 fallidas y 0 omitidas**, con compilación **0 errores y 0 advertencias**. Los resultados se registran en la [evidencia de Asignación 3](docs/evidencias/asignacion-3/resultados.json). No se atribuyen al commit histórico resultados de otra versión.
+La base histórica de Práctica 5 pasó **207 pruebas**. El cierre inicial de Asignación 3 incorporó cinco casos: una prueba de lectura concurrente, dos casos de errores controlados y dos de independencia/modelo EF. Aquella ejecución inicial pasó **212 aprobadas, 0 fallidas y 0 omitidas**, con compilación **0 errores y 0 advertencias**. Los resultados se registran en la [evidencia de Asignación 3](../../docs/evidencias/asignacion-3/resultados.json). No se atribuyen al commit histórico resultados de otra versión.
 
 La prueba de independencia crea una copia temporal de fuentes, excluye Reservas y ejecuta piezas reales del Core con InMemory. Necesita SDK 10/NuGet; no inicia la API ni requiere SQL. Conserva su log en `Temp/SISReservas-H03-*`.
 
@@ -507,7 +507,7 @@ El script versionado:
 
 No es requisito ejecutar el modo opcional `-Local` ni `-ProbarWeatherReal` para esta regresión. Por defecto prueba el rechazo controlado de WeatherAPI sin clave; una consulta real al proveedor requiere una clave privada y cobertura horaria válida.
 
-La ejecución histórica de Práctica 5 pasó **243 comprobaciones, 172 peticiones HTTP y 38 rutas/métodos**. Asignación 3 repitió esta regresión por separado: **243 aprobadas, 0 fallidas, 172 peticiones HTTP, 38 rutas/métodos, siete migraciones y cinco ciclos de persistencia**; consultar la [evidencia actual](docs/evidencias/asignacion-3/resultados.json). La recepción SMTP local no demuestra entrega a buzones externos. La evolución anterior permanece en [verificación de Práctica 5](docs/verificacion-practica-5.md).
+La ejecución histórica de Práctica 5 pasó **243 comprobaciones, 172 peticiones HTTP y 38 rutas/métodos**. Asignación 3 repitió esta regresión por separado: **243 aprobadas, 0 fallidas, 172 peticiones HTTP, 38 rutas/métodos, siete migraciones y cinco ciclos de persistencia**; consultar la [evidencia actual](../../docs/evidencias/asignacion-3/resultados.json). La recepción SMTP local no demuestra entrega a buzones externos. La evolución anterior permanece en [verificación de Práctica 5](../../docs/verificacion-practica-5.md).
 
 Para detener exclusivamente una ejecución de integración, sustituye estas variables por los valores que **imprimió esa misma ejecución** y verifica su identidad antes:
 
@@ -578,7 +578,7 @@ dotnet run --project backend/SISReservas.Api --launch-profile http
 
 Consulta el buzón local en http://localhost:8025 y ejecuta los mismos flujos de Swagger. Esta captura opcional requiere Docker; si deseas prescindir de él por completo, proporciona un SMTP instalado por el operador y configura sus datos privados. No se instala ningún servidor desde esta guía. Usa Ctrl+C para detener los procesos iniciados en sus terminales.
 
-Las variables `$env:...` son de la terminal actual: no modifican configuración global. Al cerrar esa terminal dejan de aplicarse a procesos nuevos. No guardes secretos en `launchSettings.json`. Los procedimientos largos anteriores están archivados en [la guía acumulada](docs/entregas/guia-acumulada-practica-4.md); sus rutas y pendientes reflejan su etapa histórica.
+Las variables `$env:...` son de la terminal actual: no modifican configuración global. Al cerrar esa terminal dejan de aplicarse a procesos nuevos. No guardes secretos en `launchSettings.json`. Los procedimientos largos anteriores están archivados en [la guía acumulada](../../docs/entregas/guia-acumulada-practica-4.md); sus rutas y pendientes reflejan su etapa histórica.
 
 ## Solución de problemas
 
@@ -602,31 +602,31 @@ El protocolo SMTP no comparte transacción con SQL: si el servidor acepta el men
 
 ## Documentación complementaria e historial
 
-Para el comportamiento actual prioriza este README, [criterios de Práctica 5](docs/criterios-notificaciones-reportes.md) y [verificación de Práctica 5](docs/verificacion-practica-5.md). La máquina de estados sigue vigente. Las guías de fases y el archivo acumulado conservan evidencias históricas: sus frases de SMTP pendiente o ausencia de reclamos distribuidos no describen la implementación actual.
+Para el comportamiento actual prioriza este README, [criterios de Práctica 5](../../docs/criterios-notificaciones-reportes.md) y [verificación de Práctica 5](../../docs/verificacion-practica-5.md). La máquina de estados sigue vigente. Las guías de fases y el archivo acumulado conservan evidencias históricas: sus frases de SMTP pendiente o ausencia de reclamos distribuidos no describen la implementación actual.
 
 | Entrega | Etiqueta Git | Funcionalidades | Documentación |
 | --- | --- | --- | --- |
-| Asignación 1 | `asignacion-1` | Control de acceso | [Bitácora](docs/bitacora-asignacion-1.md) |
-| Práctica 1 | `practica-1` | Estructura del proyecto y entidades | [Guía histórica](docs/entregas/guia-acumulada-practica-4.md) y README de la etiqueta |
-| Asignación 2 | `asignacion-2` | Gestión de permisos y persistencia | [Bitácora](docs/bitacora-asignacion-2.md) |
-| Práctica 2 | `practica-2`, defectos 1 a 6 | Pruebas y mutantes de permisos | [Defectos históricos](docs/entregas/guia-acumulada-practica-4.md#práctica-2-defectos-históricos-de-gestión-de-permisos) |
-| Práctica 3 | `practica-3`, defectos 1 a 4 | Reservas, estados e integración con permisos | [Defectos y evidencias](docs/entregas/guia-acumulada-practica-4.md#defectos) |
-| Práctica 4 | `practica-4` | Documentos, Docker, persistencia y WeatherAPI | [Guía publicada y evidencias acumuladas](docs/entregas/guia-acumulada-practica-4.md) |
-| Práctica 5 | [practica-5 (publicada)](https://github.com/SimonCrucey/SISReservasEspacios/tree/practica-5) | Notificaciones, cola robusta y reportes | [Criterios](docs/criterios-notificaciones-reportes.md), [verificación](docs/verificacion-practica-5.md) |
-| Asignación 3 | [asignacion-3 (publicada)](https://github.com/SimonCrucey/SISReservasEspacios/tree/asignacion-3) | Auditoría y correcciones H-01, H-02 y H-03 | [Auditoría](docs/auditoria-asignacion-3.md), [bitácora](docs/bitacora-asignacion-3.md), [evidencia](docs/evidencias/asignacion-3/resultados.json) |
-| Asignación 4 | `asignacion-4` (en preparación, sin publicar) | Historial de auditoría, consulta administrativa e inmutabilidad | [Bitácora](docs/bitacora-asignacion-4.md) y sección Auditoría |
+| Asignación 1 | `asignacion-1` | Control de acceso | [Bitácora](../../docs/bitacora-asignacion-1.md) |
+| Práctica 1 | `practica-1` | Estructura del proyecto y entidades | [Guía histórica](../../docs/entregas/guia-acumulada-practica-4.md) y README de la etiqueta |
+| Asignación 2 | `asignacion-2` | Gestión de permisos y persistencia | [Bitácora](../../docs/bitacora-asignacion-2.md) |
+| Práctica 2 | `practica-2`, defectos 1 a 6 | Pruebas y mutantes de permisos | [Defectos históricos](../../docs/entregas/guia-acumulada-practica-4.md#práctica-2-defectos-históricos-de-gestión-de-permisos) |
+| Práctica 3 | `practica-3`, defectos 1 a 4 | Reservas, estados e integración con permisos | [Defectos y evidencias](../../docs/entregas/guia-acumulada-practica-4.md#defectos) |
+| Práctica 4 | `practica-4` | Documentos, Docker, persistencia y WeatherAPI | [Guía publicada y evidencias acumuladas](../../docs/entregas/guia-acumulada-practica-4.md) |
+| Práctica 5 | [practica-5 (publicada)](https://github.com/SimonCrucey/SISReservasEspacios/tree/practica-5) | Notificaciones, cola robusta y reportes | [Criterios](../../docs/criterios-notificaciones-reportes.md), [verificación](../../docs/verificacion-practica-5.md) |
+| Asignación 3 | [asignacion-3 (publicada)](https://github.com/SimonCrucey/SISReservasEspacios/tree/asignacion-3) | Auditoría y correcciones H-01, H-02 y H-03 | [Auditoría](../../docs/auditoria-asignacion-3.md), [bitácora](../../docs/bitacora-asignacion-3.md), [evidencia](../../docs/evidencias/asignacion-3/resultados.json) |
+| Asignación 4 | `asignacion-4` (en preparación, sin publicar) | Historial de auditoría, consulta administrativa e inmutabilidad | [Bitácora](../../docs/bitacora-asignacion-4.md) y sección Auditoría |
 
 Los nombres completos de los mutantes son `practica-2-defecto-N` (N=1…6) y `practica-3-defecto-N` (N=1…4). Cada etiqueta conserva su versión evaluable. La guía archivada mantiene tablas detectoras, hashes, auditorías, evidencia SMTP y limitaciones de sus respectivas etapas. Sus afirmaciones históricas se interpretan en ese contexto.
 
 La referencia histórica de Práctica 4 es `64125eb9c74ab5811edb47cfaabf88dc23f32ddb`.
 
-- [Máquina de estados y cobertura](docs/maquina-de-estados.md).
-- [Control de acceso y SMTP local](docs/control-acceso-local.md).
-- [Auditoría de Práctica 3](docs/auditoria-practica-3.md).
-- [Verificación de fase 4](docs/verificacion-fase-4.md).
-- [Verificación de fase 6](docs/verificacion-fase-6.md).
-- [Evidencia funcional HTTP/SQL de fase 6](docs/evidencia-fase-6.json).
-- [Archivo de entregas y procedimientos anteriores](docs/entregas/guia-acumulada-practica-4.md).
+- [Máquina de estados y cobertura](../../docs/maquina-de-estados.md).
+- [Control de acceso y SMTP local](../../docs/control-acceso-local.md).
+- [Auditoría de Práctica 3](../../docs/auditoria-practica-3.md).
+- [Verificación de fase 4](../../docs/verificacion-fase-4.md).
+- [Verificación de fase 6](../../docs/verificacion-fase-6.md).
+- [Evidencia funcional HTTP/SQL de fase 6](../../docs/evidencia-fase-6.json).
+- [Archivo de entregas y procedimientos anteriores](../../docs/entregas/guia-acumulada-practica-4.md).
 
 ## Asignación 3: auditoría y regresión por hallazgo
 
@@ -640,13 +640,13 @@ Desde la raíz, además del comando único `dotnet test SISReservasEspacios.slnx
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\integracion\Verificar-RegresionesAsignacion3.ps1
 ```
 
-Requiere Git, Windows PowerShell 5.1 o posterior y SDK 10/NuGet. Exporta copias temporales, incorpora solo la prueba nueva, exige fallo anterior y aprobación actual; no cambia ramas, etiquetas ni bases. Los tres commits de corrección citan su hallazgo. La [bitácora](docs/bitacora-asignacion-3.md) registra qué se pidió, qué falló, por qué pasó y las mejoras visibles en AGENTS y criterios.
+Requiere Git, Windows PowerShell 5.1 o posterior y SDK 10/NuGet. Exporta copias temporales, incorpora solo la prueba nueva, exige fallo anterior y aprobación actual; no cambia ramas, etiquetas ni bases. Los tres commits de corrección citan su hallazgo. La [bitácora](../../docs/bitacora-asignacion-3.md) registra qué se pidió, qué falló, por qué pasó y las mejoras visibles en AGENTS y criterios.
 
 Asignación 3 ya está publicada en la etiqueta `asignacion-3` (`5a73130`). Las instrucciones de esta sección conservan su contexto histórico y no sustituyen el inicio rápido vigente: para evaluar Asignación 4, el profesor debe seleccionar `asignacion-4` desde GitHub una vez publicada. Las ramas `entrega-asignacion-3` y `trabajo-asignacion-3` corresponden a la preparación y al respaldo históricos; no son requisitos para evaluar Asignación 4. No se requiere mover ninguna etiqueta anterior.
 
 ## Revisión personal de Asignación 3: comprobación definitiva
 
-La [guía de revisión](docs/revision-personal-asignacion-3.md) sustituye el alcance limitado del CoreSmoke inicial: CoreOnly conserva Program.cs y las siete migraciones, excluye los tipos de Reservas y ejecuta el host real. H-01 dispone de SQL coordinado versionado; H-02 comprueba el pipeline real y recuperación.
+La [guía de revisión](../../docs/revision-personal-asignacion-3.md) sustituye el alcance limitado del CoreSmoke inicial: CoreOnly conserva Program.cs y las siete migraciones, excluye los tipos de Reservas y ejecuta el host real. H-01 dispone de SQL coordinado versionado; H-02 comprueba el pipeline real y recuperación.
 
 Desde la raíz, con Docker Desktop y PowerShell 5.1+:
 
@@ -660,11 +660,11 @@ Cada ejecución crea datos/volúmenes propios a partir del ejemplo público. Si 
 
 El comando principal sigue siendo `dotnet test SISReservasEspacios.slnx`, sin API, SQL ni Docker. Durante aquella revisión las mejoras se comprobaron en una rama candidata antes de consolidarlas. La entrega definitiva de Asignación 3 está publicada en `asignacion-3` (`5a73130`); `e8c18c4` identifica una etapa histórica de trabajo, no esa etiqueta publicada.
 
-Resultados de la revisión posterior: **214 xUnit aprobadas**, **87 comprobaciones / 62 HTTP en CoreOnly** y **248 comprobaciones / 173 HTTP en el sistema completo**, sin fallos; siete migraciones y cinco ciclos completos de persistencia. Son resultados de aquella revisión de la rama candidata; no son nuevas ejecuciones sobre Asignación 4. [Evidencia de revisión](docs/evidencias/asignacion-3/revision-personal.json).
+Resultados de la revisión posterior: **214 xUnit aprobadas**, **87 comprobaciones / 62 HTTP en CoreOnly** y **248 comprobaciones / 173 HTTP en el sistema completo**, sin fallos; siete migraciones y cinco ciclos completos de persistencia. Son resultados de aquella revisión de la rama candidata; no son nuevas ejecuciones sobre Asignación 4. [Evidencia de revisión](../../docs/evidencias/asignacion-3/revision-personal.json).
 
 ## Historial consolidado de Asignación 3
 
-Los commits definitivos de corrección son `fcc3846` (H-01), `158b753` (H-02) y `35aedc0` (H-03), hijos consecutivos desde practica-5. Los hashes anteriores de la sesión se conservan como históricos, no como identificadores de la entrega consolidada. [Auditoría y referencias](docs/auditoria-asignacion-3.md).
+Los commits definitivos de corrección son `fcc3846` (H-01), `158b753` (H-02) y `35aedc0` (H-03), hijos consecutivos desde practica-5. Los hashes anteriores de la sesión se conservan como históricos, no como identificadores de la entrega consolidada. [Auditoría y referencias](../../docs/auditoria-asignacion-3.md).
 
 La consolidación culminó en la entrega publicada `asignacion-3` (`5a73130`). Las ramas de trabajo y los respaldos conservan la cronología de revisión. Para la entrega actual se utiliza `asignacion-4`, según el inicio rápido, después de su publicación.
 
@@ -718,7 +718,7 @@ dotnet test SISReservasEspacios.slnx
 
 Para reproducir aquella revisión histórica, continuar allí con «Procedimiento histórico: arranque de evaluación de Asignación 3» y los scripts versionados. `COMPOSE_PROJECT_NAME` hace que los comandos posteriores `docker compose exec` de esta guía utilicen el mismo proyecto aislado; el puerto y SMTP se configuran solo en esa terminal.
 
-**Verificación del historial consolidado:** se repitieron 214 xUnit, 248 comprobaciones integrales/173 HTTP y 87 CoreOnly/62 HTTP sin fallos sobre las correcciones definitivas. El verificador exige RED en cada padre y GREEN en su corrección exacta y candidato. [Referencias y resultados de entrega](docs/evidencias/asignacion-3/entrega-consolidada.json). Los resúmenes históricos omiten identificadores de filas y texto libre; sus originales siguen preservados en la rama de trabajo.
+**Verificación del historial consolidado:** se repitieron 214 xUnit, 248 comprobaciones integrales/173 HTTP y 87 CoreOnly/62 HTTP sin fallos sobre las correcciones definitivas. El verificador exige RED en cada padre y GREEN en su corrección exacta y candidato. [Referencias y resultados de entrega](../../docs/evidencias/asignacion-3/entrega-consolidada.json). Los resúmenes históricos omiten identificadores de filas y texto libre; sus originales siguen preservados en la rama de trabajo.
 
 ## Auditoría — Asignación 4
 
@@ -803,12 +803,12 @@ Si Docker no puede asignar una red, los ejecutores aceptan `-SubredDocker` con u
 
 Para persistencia manual, provoca eventos, consulta y conserva sus IDs; ejecuta `docker compose down` **sin `-v`** y `docker compose up -d` con el mismo proyecto/configuración. Vuelve a iniciar sesión si corresponde y consulta los mismos IDs: deben conservar campos y valores. No borres volúmenes. El archivo físico y SQL no forman una transacción distribuida: una caída antes de confirmar metadatos puede dejar un archivo huérfano; una subida confirmada guarda metadatos y auditoría juntos.
 
-La [bitácora de Asignación 4](docs/bitacora-asignacion-4.md) conserva instrucciones, decisiones y errores reales. No se ha creado ni publicado la etiqueta de esta asignación.
+La [bitácora de Asignación 4](../../docs/bitacora-asignacion-4.md) conserva instrucciones, decisiones y errores reales. No se ha creado ni publicado la etiqueta de esta asignación.
 
 ### Resultados comprobados de esta implementación
 
-Build: **0 errores, 0 advertencias**. Suite final: **235 aprobadas, 0 fallidas, 0 omitidas**; incluye 21 casos nuevos de auditoría. SQL Server real: **22 comprobaciones aprobadas**. Sistema completo con `-Auditoria`: **309 comprobaciones / 190 HTTP**, sin fallos. CoreOnly con `-Auditoria`: **127 comprobaciones / 77 HTTP**, sin fallos. Se comprobaron ocho migraciones, los seis frentes acumulados y la persistencia de auditoría tras down/up; los archivos de las siete migraciones históricas permanecen intactos. [Resumen sanitizado](docs/evidencias/asignacion-4/resultados.json).
+Build: **0 errores, 0 advertencias**. Suite final: **235 aprobadas, 0 fallidas, 0 omitidas**; incluye 21 casos nuevos de auditoría. SQL Server real: **22 comprobaciones aprobadas**. Sistema completo con `-Auditoria`: **309 comprobaciones / 190 HTTP**, sin fallos. CoreOnly con `-Auditoria`: **127 comprobaciones / 77 HTTP**, sin fallos. Se comprobaron ocho migraciones, los seis frentes acumulados y la persistencia de auditoría tras down/up; los archivos de las siete migraciones históricas permanecen intactos. [Resumen sanitizado](../../docs/evidencias/asignacion-4/resultados.json).
 
 Son ejecuciones locales de esta implementación en recursos nuevos; no resultados de una etiqueta Asignación 4 publicada. La revisión integral del 29/11/2026 repitió la suite, SQL, Docker y CoreOnly sobre las fuentes actuales y comprobó también por HTTP el rechazo 400 del rol inválido, sin cambio ni auditoría nueva. La compatibilidad con códigos históricos sin iniciador se comprobó con xUnit; los recorridos HTTP usaron códigos nuevos. Mailpit verifica recepción SMTP local, no entrega externa. Los detalles del error de migración y su corrección están en la bitácora.
 
-La [bitácora](docs/bitacora-asignacion-4.md) incluye la verificación personal RED/GREEN del estudiante y una comparación entre un registro SQL real y un commit real. Las [evidencias personales sanitizadas](docs/evidencias/asignacion-4/verificacion-personal.json) omiten rutas privadas y trazas. Ejecutar los recorridos de integración secuencialmente: bajo carga simultánea se observó un fallo del umbral de 15 segundos del verificador de credenciales; la repetición separada pasó sin cambiarlo. Los resultados definitivos y el intento fallido constan por separado en el resumen de evidencia.
+La [bitácora](../../docs/bitacora-asignacion-4.md) incluye la verificación personal RED/GREEN del estudiante y una comparación entre un registro SQL real y un commit real. Las [evidencias personales sanitizadas](../../docs/evidencias/asignacion-4/verificacion-personal.json) omiten rutas privadas y trazas. Ejecutar los recorridos de integración secuencialmente: bajo carga simultánea se observó un fallo del umbral de 15 segundos del verificador de credenciales; la repetición separada pasó sin cambiarlo. Los resultados definitivos y el intento fallido constan por separado en el resumen de evidencia.
