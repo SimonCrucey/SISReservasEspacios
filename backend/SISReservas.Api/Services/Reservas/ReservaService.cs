@@ -180,9 +180,9 @@ public class ReservaService(SISReservasDbContext db, PermisoService permisos, Ti
             if (resultado.Exito && transaccion is not null) await transaccion.CommitAsync();
             return resultado;
         }
-        catch (Exception ex) when (ex is DbUpdateException || ex is SqlException)
+        catch (Exception ex) when (PersistenciaReservas.EsPersistencia(ex))
         {
-            if (transaccion is not null) await transaccion.RollbackAsync();
+            await PersistenciaReservas.RevertirAsync(transaccion,ex);
             _notificaciones.DescartarPendientes();
             foreach (var entry in db.ChangeTracker.Entries<Reserva>().ToList())
             {
@@ -193,7 +193,7 @@ public class ReservaService(SISReservasDbContext db, PermisoService permisos, Ti
                     entry.State = EntityState.Unchanged;
                 }
             }
-            return Falla(MotivoResultadoReserva.ErrorPersistencia, "No se pudo guardar la reserva; reintente la operación.");
+            return Falla(PersistenciaReservas.EsConflicto(ex)?MotivoResultadoReserva.Conflicto:MotivoResultadoReserva.ErrorPersistencia, "No se pudo guardar la reserva; reintente la operación.");
         }
     }
 

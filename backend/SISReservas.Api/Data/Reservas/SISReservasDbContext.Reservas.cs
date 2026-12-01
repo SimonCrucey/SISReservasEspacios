@@ -14,11 +14,17 @@ public partial class SISReservasDbContext
         modelBuilder.Entity<Espacio>(entity =>
         {
             entity.HasKey(e => e.Id);
+            entity.Property(e => e.Descripcion).HasMaxLength(1000).IsRequired();
+            entity.Property(e => e.Ubicacion).HasMaxLength(200).IsRequired();
+            entity.Property(e => e.Version).IsConcurrencyToken().HasDefaultValueSql("NEWID()");
+            entity.Property(e => e.ReferenciaAuditoria).HasDefaultValueSql("NEWID()");
+            entity.HasIndex(e => e.ReferenciaAuditoria).IsUnique();
             entity.Property(e => e.Nombre).HasMaxLength(150).IsRequired();
             entity.Property(e => e.Tipo).HasConversion<string>().HasMaxLength(30).IsRequired();
 
             entity.ToTable("Espacios", table =>
             {
+                table.HasCheckConstraint("CK_Espacios_Capacidad", "[Capacidad] IS NULL OR ([Capacidad] >= 1 AND [Capacidad] <= 100000)");
                 table.HasCheckConstraint("CK_Espacios_Nombre", "LEN(LTRIM(RTRIM([Nombre]))) > 0");
                 table.HasCheckConstraint("CK_Espacios_Tipo", "[Tipo] IN ('Salon', 'Cancha', 'Equipo')");
             });

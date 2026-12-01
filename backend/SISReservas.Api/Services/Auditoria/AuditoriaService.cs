@@ -43,7 +43,7 @@ public sealed class AuditoriaService(SISReservasDbContext db)
         await ExigirAdministradorAsync(actor);
         if (filtro is null || filtro.UsuarioId == Guid.Empty || filtro.Pagina is < 1 or > 100000
             || filtro.TamanoPagina is < 1 or > 100 || (filtro.Desde.HasValue && filtro.Hasta.HasValue && filtro.Desde > filtro.Hasta)
-            || (filtro.Entidad is not null && filtro.Entidad is not ("SolicitudPermiso" or "Documento" or "Usuario" or "TokenAcceso")))
+            || (filtro.Entidad is not null && filtro.Entidad is not ("SolicitudPermiso" or "Documento" or "Usuario" or "TokenAcceso" or "Espacio")))
             throw new ArgumentException("Filtros inválidos: usa una entidad admitida, fechas de calendario y paginación válida.");
         var consulta = db.RegistrosAuditoria.AsNoTracking().AsQueryable();
         if (filtro.UsuarioId.HasValue) consulta = consulta.Where(a => a.ActorId == filtro.UsuarioId);

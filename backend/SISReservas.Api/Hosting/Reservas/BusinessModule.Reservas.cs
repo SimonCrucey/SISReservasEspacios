@@ -10,6 +10,8 @@ internal static partial class BusinessModule
     static partial void RegisterServices(IServiceCollection services)
     {
         services.AddScoped<ReservaService>();
+        services.AddScoped<EspacioService>();
+        services.AddScoped<ReservaConsultaService>();
         services.AddSingleton(new ClimaOptions(Environment.GetEnvironmentVariable("WEATHER_API_KEY") ?? "",
             Environment.GetEnvironmentVariable("WEATHER_LOCATION") ?? "18.4861,-69.9312"));
         services.AddHttpClient<PlanificacionService>(client =>
