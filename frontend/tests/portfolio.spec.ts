@@ -153,36 +153,15 @@ test.beforeAll(async ({ request }) => {
   const url = new URL(activation(message));
   const r = await request.get(`${apiUrl}${url.pathname}${url.search}`);
   expect(r.status()).toBe(200);
-  try {
-    docker([
-      "exec",
-      `${project}-api-1`,
-      "dotnet",
-      "SISReservas.Api.dll",
-      "--administrador-inicial",
-      admin.email,
-    ]);
-  } catch (e) {
-    const stderr = String((e as { stderr?: Buffer }).stderr || "");
-    if (!stderr.includes("Ya existe un Administrador"))
-      throw Error("Falló el aprovisionamiento del administrador de pruebas");
-    if (
-      !/^portfolio-/.test(project) ||
-      !/^admin-[a-f0-9]+@test.invalid$/.test(admin.email)
-    )
-      throw Error("Destino de pruebas no permitido");
-    /* Solo cuenta sintética recién activada, en proyecto aislado. Permite repetir la suite sin borrar datos. */ docker(
-      [
-        "exec",
-        `${project}-sqlserver-1`,
-        "sh",
-        "-c",
-        'SQLCMDPASSWORD="$MSSQL_SA_PASSWORD" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -d SISReservasEspacios -Q "$1"',
-        "--",
-        `UPDATE Usuarios SET Rol='Administrador' WHERE Email='${admin.email}' AND Activo=1;`,
-      ],
-    );
-  }
+  // A clean evaluation must use the real first-administrator CLI, never a SQL role bypass.
+  docker([
+    "exec",
+    `${project}-api-1`,
+    "dotnet",
+    "SISReservas.Api.dll",
+    "--administrador-inicial",
+    admin.email,
+  ]);
   adminToken = await loginApi(request, admin.email);
 });
 test("registro, SMTP recibido, activación de un uso e inicio de sesión", async ({
@@ -966,6 +945,62 @@ test("calendario global: propietario, filtros, confirmación y cancelación sin 
   );
   expect(web.status()).toBe(200);
 });
+test("identidad NexSpace, cancha y equipo, clima neutral ante fallo controlado", async ({
+  page,
+}) => {
+  await login(page, admin.email);
+  await expect(page).toHaveTitle(/NexSpace/);
+  await expect(
+    page.getByRole("link", { name: "NexSpace, inicio" }).first(),
+  ).toBeVisible();
+  const mark = await page.locator(".brand-mark").first().boundingBox();
+  expect(mark!.width).toBeGreaterThan(24);
+  await go(page, "/espacios");
+  for (const [tipo, nombre] of [
+    ["2", `Cancha NexSpace ${run}`],
+    ["3", `Equipo NexSpace ${run}`],
+  ]) {
+    await page
+      .getByRole("button", { name: "Nuevo espacio", exact: true })
+      .click();
+    await page.getByLabel("Nombre del espacio").fill(nombre);
+    await page.getByLabel("Tipo de espacio").selectOption(tipo);
+    await page
+      .getByRole("button", { name: "Crear espacio", exact: true })
+      .click();
+    await expect(page.getByRole("dialog")).not.toBeVisible();
+  }
+  await page
+    .getByLabel("Espacio", { exact: true })
+    .selectOption({ label: `Cancha NexSpace ${run}` });
+  // Presentation-only controlled provider failure; the other weather case used the real API without a key.
+  await page.route(
+    "**/api/reservas/espacios/*/planificacion-exterior?*",
+    (route) =>
+      route.fulfill({
+        status: 503,
+        contentType: "application/json",
+        body: JSON.stringify({
+          message: "HTTP 503 WEATHER_API_KEY SqlException /app/internal",
+        }),
+      }),
+  );
+  await page
+    .getByRole("button", { name: "Planificación exterior", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Pronóstico no disponible" }),
+  ).toBeVisible();
+  await expect(page.locator("body")).not.toContainText(
+    /HTTP 503|WEATHER_API_KEY|SqlException/,
+  );
+  await page.getByRole("button", { name: "Consultar disponibilidad" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Este horario está disponible" }),
+  ).toBeVisible();
+  await shot(page, "nexspace-clima-opcional");
+});
+
 test("persistencia real después de detener y levantar el proyecto aislado", async ({
   page,
   request,
