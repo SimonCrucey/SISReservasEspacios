@@ -36,3 +36,6 @@ tests/
 docs/
 scripts/
 frontend/
+
+**/.nexspace
+/*.ps1

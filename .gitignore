@@ -46,3 +46,6 @@ Thumbs.db
 
 # Validador interno de Práctica 4
 /scripts/Validar-Practica4.ps1
+
+# Selección local de instalación (no contiene credenciales)
+.nexspace/
