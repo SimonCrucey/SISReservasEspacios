@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Tu espacio de trabajo para reservas, documentos y operaciones. SISReservasEspacios."
+    />
+    <title>SIS · Espacios</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      html {
+        background: #09090b;
+        color: #f4f4f5;
+      }
+      html[data-theme="light"] {
+        background: #f4f6fa;
+        color: #182132;
+      }
+    </style>
+    <script>
+      (() => {
+        let p = "dark";
+        try {
+          const v = localStorage.getItem("sisreservas.theme");
+          if (["dark", "light", "system"].includes(v)) p = v;
+        } catch {}
+        const t =
+          p === "system"
+            ? matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light"
+            : p;
+        document.documentElement.dataset.theme = t;
+        document.documentElement.style.colorScheme = t;
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
