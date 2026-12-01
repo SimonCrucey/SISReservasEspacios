@@ -59,7 +59,7 @@ export default function SpaceManagement({
         await cache.invalidateQueries();
         onClose();
       },
-      value ? "Espacio actualizado. HTTP 200" : "Espacio creado. HTTP 201",
+      value ? "Espacio actualizado." : "Espacio creado.",
     );
   }
   return (

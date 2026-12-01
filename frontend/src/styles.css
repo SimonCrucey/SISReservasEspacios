@@ -2146,3 +2146,15 @@ svg {
   inset: 0 auto 0 0;
   height: 100dvh;
 }
+
+.brand-mark svg {
+  width: 100%;
+  height: 100%;
+  padding: 3px;
+}
+.brand small {
+  max-width: 190px;
+  white-space: normal;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}

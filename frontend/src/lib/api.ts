@@ -80,7 +80,12 @@ export async function request(
       token = "";
       expired?.();
     }
-    throw new ApiError(response.status, detail.slice(0, 800));
+    throw new ApiError(
+      response.status,
+      response.status === 401 && path === "/auth/login"
+        ? "El correo electrónico o la contraseña son incorrectos."
+        : detail.slice(0, 800),
+    );
   }
   return response;
 }
@@ -95,12 +100,53 @@ export async function api<T>(path: string, options?: Options): Promise<T> {
     return text as T;
   }
 }
+// Only controlled business text may reach the presentation. Technical status stays on ApiError.
+const technical =
+  /HTTP\s*\d{3}|[A-Z][A-Z0-9]+_[A-Z0-9_]+|exception|stack\s*trace|\bat \S+\(|sql(?:server|client|exception)|SELECT\s|INSERT\s|docker|localhost|https?:\/\/|[A-Za-z]:\\|\/(?:app|var|usr|tmp)\/|System\.|Microsoft\.|\$\.|\b(?:SMTP|JSON|DbContext)\b|could not|unexpected token/i;
+export function safeMessage(message: string): string | undefined {
+  const value = message.trim();
+  if (
+    !value ||
+    value.length > 500 ||
+    technical.test(value) ||
+    /[{}<>]/.test(value)
+  )
+    return;
+  return value;
+}
 export function errorText(error: unknown): string {
-  return error instanceof ApiError
-    ? `${error.status ? `HTTP ${error.status}` : "Sin conexión"} · ${error.message}`
-    : error instanceof Error
-      ? error.message
-      : "No se pudo completar la operación.";
+  if (error instanceof ApiError) {
+    const fallback: Record<number, string> = {
+      0: "No pudimos conectarnos con el servidor. Revisa tu conexión e inténtalo nuevamente.",
+      400: "Revisa los datos introducidos e inténtalo nuevamente.",
+      401: "Tu sesión ya no es válida. Inicia sesión nuevamente.",
+      403: "No tienes permiso para realizar esta acción.",
+      404: "No encontramos el recurso solicitado.",
+      409: "La operación entra en conflicto con los datos actuales. Actualiza la información e inténtalo nuevamente.",
+      429: "Has realizado demasiadas solicitudes. Espera un momento e inténtalo nuevamente.",
+      500: "Ocurrió un problema inesperado. Inténtalo nuevamente.",
+      503: "El servicio no está disponible temporalmente. Inténtalo más tarde.",
+    };
+    if ([200, 400, 404, 409].includes(error.status))
+      return (
+        safeMessage(error.message) || fallback[error.status] || fallback[400]
+      );
+    if (
+      error.status === 401 &&
+      error.message === "El correo electrónico o la contraseña son incorrectos."
+    )
+      return error.message;
+    return fallback[error.status] || fallback[500];
+  }
+  // Known local validation errors are deliberately limited; arbitrary JS failures are never exposed.
+  if (
+    error instanceof Error &&
+    /^(Selecciona |La hora de fin |El rango máximo |Usa |Pega |El enlace |Introduce )/.test(
+      error.message,
+    )
+  )
+    return safeMessage(error.message) || "Revisa los datos introducidos.";
+  return "Ocurrió un problema inesperado. Inténtalo nuevamente.";
 }
 export const queryString = (
   values: Record<string, string | number | undefined>,

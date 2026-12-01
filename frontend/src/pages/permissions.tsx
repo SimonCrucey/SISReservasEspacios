@@ -51,7 +51,7 @@ export default function Permissions() {
       setSelected(null);
       setOperation(null);
       await cache.invalidateQueries();
-    }, "Solicitud resuelta. HTTP 200");
+    }, "Solicitud resuelta.");
   }
   return (
     <>
@@ -145,7 +145,7 @@ export default function Permissions() {
               });
               setOpen(false);
               await cache.invalidateQueries();
-            }, "Solicitud creada. HTTP 201");
+            }, "Solicitud creada.");
           }}
         >
           <Select

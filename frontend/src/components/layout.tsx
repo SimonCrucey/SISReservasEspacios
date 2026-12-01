@@ -1,3 +1,4 @@
+import { BRAND } from "../lib/brand";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   Link,
@@ -36,7 +37,12 @@ import type { Inbox } from "../lib/types";
 import { Button, Dialog, IconButton, SearchField, useAction, cx } from "./ui";
 export const navigation = [
   { path: "/", label: "Resumen", icon: LayoutDashboard, group: "GENERAL" },
-  { path: "/espacios", label: "Espacios", icon: Building2, group: "GENERAL" },
+  {
+    path: "/espacios",
+    label: "Espacios y recursos",
+    icon: Building2,
+    group: "GENERAL",
+  },
   {
     path: "/reservas",
     label: "Reservas",
@@ -96,18 +102,17 @@ export const navigation = [
 ];
 export function Brand({ compact = false }: { compact?: boolean }) {
   return (
-    <Link to="/" className="brand" aria-label="SIS Espacios, inicio">
+    <Link to="/" className="brand" aria-label={`${BRAND.name}, inicio`}>
       <span className="brand-mark" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-        <i />
+        <svg viewBox="0 0 40 40" fill="none">
+          <path d="M9 31V9h7l8 13V9h7v22h-7L16 18v13z" fill="currentColor" />
+          <path d="M31 9h4v4h-4z" fill="#60a5fa" />
+        </svg>
       </span>
       {!compact && (
         <span>
-          SIS<span className="brand-separator"> / </span>
-          <strong>espacios</strong>
-          <small>UN LUGAR PARA CADA PLAN</small>
+          <strong>{BRAND.name}</strong>
+          <small>{BRAND.subtitle}</small>
         </span>
       )}
     </Link>
@@ -288,7 +293,7 @@ export default function Layout() {
           <Outlet />
         </main>
         <footer className="app-footer">
-          <span>SISReservasEspacios</span>
+          <span>{BRAND.name}</span>
           <span>Horarios del recinto · Santo Domingo (UTC−4)</span>
         </footer>
       </div>

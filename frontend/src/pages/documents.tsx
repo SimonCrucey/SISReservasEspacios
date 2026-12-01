@@ -93,7 +93,7 @@ export default function Documents() {
                   setFile(null);
                   if (input.current) input.current.value = "";
                   await cache.invalidateQueries();
-                }, "Documento subido. HTTP 201")
+                }, "Documento subido.")
               }
             >
               Subir documento
@@ -179,7 +179,7 @@ export default function Documents() {
             await api(`/documentos/${remove?.id}`, { method: "DELETE" });
             setRemove(null);
             await cache.invalidateQueries();
-          }, "Documento eliminado. HTTP 204")
+          }, "Documento eliminado.")
         }
       />
     </>

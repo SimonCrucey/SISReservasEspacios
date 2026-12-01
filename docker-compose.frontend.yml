@@ -12,4 +12,4 @@ services:
     environment:
       API_UPSTREAM: http://api:8080
     ports:
-      - '127.0.0.1:${FRONTEND_PORT:-5173}:8080'
+      - '127.0.0.1:${FRONTEND_PORT:-5178}:8080'

@@ -125,7 +125,7 @@ export default function AuthPage({ mode }: { mode: keyof typeof content }) {
           },
           anonymous: true,
         });
-        setSuccess(`HTTP 200 · ${r.message}`);
+        setSuccess(`${r.message}`);
       }
       if (mode === "activar") {
         let url: URL;
@@ -141,7 +141,7 @@ export default function AuthPage({ mode }: { mode: keyof typeof content }) {
         await api(`/auth/activate?${new URLSearchParams({ email, token })}`, {
           anonymous: true,
         });
-        setSuccess("HTTP 200 · Cuenta activada. Ya puedes iniciar sesión.");
+        setSuccess("Cuenta activada. Ya puedes iniciar sesión.");
       }
       if (mode === "reenviar") {
         await api("/auth/resend-activation", {
@@ -150,7 +150,7 @@ export default function AuthPage({ mode }: { mode: keyof typeof content }) {
           anonymous: true,
         });
         setSuccess(
-          "HTTP 200 · Si la cuenta puede recibir una activación, se ha solicitado un nuevo enlace.",
+          "Si la cuenta puede recibir una activación, se ha solicitado un nuevo enlace.",
         );
       }
       if (mode === "recuperar") {
@@ -160,7 +160,7 @@ export default function AuthPage({ mode }: { mode: keyof typeof content }) {
           anonymous: true,
         });
         setSuccess(
-          "HTTP 200 · Si la cuenta existe, se ha iniciado la recuperación. Revisa tu correo.",
+          "Si la cuenta existe, se ha iniciado la recuperación. Revisa tu correo.",
         );
       }
       if (mode === "restablecer") {
@@ -170,7 +170,7 @@ export default function AuthPage({ mode }: { mode: keyof typeof content }) {
           anonymous: true,
         });
         setSuccess(
-          "HTTP 200 · Contraseña restablecida. Inicia sesión con tu nueva contraseña.",
+          "Contraseña restablecida. Inicia sesión con tu nueva contraseña.",
         );
       }
     });
@@ -314,7 +314,7 @@ export default function AuthPage({ mode }: { mode: keyof typeof content }) {
           </div>
         </div>
         <footer className="auth-footer">
-          SISReservasEspacios · Organiza lo que sigue.
+          NexSpace · Gestión inteligente de espacios y recursos.
         </footer>
       </section>
     </div>

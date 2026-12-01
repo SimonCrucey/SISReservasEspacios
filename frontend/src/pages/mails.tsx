@@ -110,7 +110,9 @@ export default function Mails() {
           <dd>{selected?.intentos}</dd>
           <dt>Último error</dt>
           <dd className="break-word">
-            {selected?.ultimoError || "Sin error registrado"}
+            {selected?.ultimoError
+              ? "No se pudo entregar el mensaje en el último intento. El servidor conserva el diagnóstico técnico y gestiona los reintentos."
+              : "Sin error registrado"}
           </dd>
         </dl>
         <p className="muted">

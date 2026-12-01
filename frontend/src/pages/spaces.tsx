@@ -1,3 +1,4 @@
+import { WEATHER_UNAVAILABLE, isWeatherUnavailable } from "../lib/weather";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -64,6 +65,7 @@ export default function Spaces() {
     recomendado?: boolean;
   } | null>(null);
   const action = useAction();
+  const [weatherUnavailable, setWeatherUnavailable] = useState(false);
   const chosen = query.data?.registros.find((x) => x.id === selected);
   const rows = (query.data?.registros || []).filter(
     (s) =>
@@ -74,13 +76,19 @@ export default function Spaces() {
     e.preventDefault();
     if (!chosen) return;
     setResult(null);
+    setWeatherUnavailable(false);
     await action.run(async () => {
       const interval = validInterval(start, end);
-      setResult(
-        await api<WeatherRecommendation>(
-          `/reservas/espacios/${chosen.id}/${weather ? "planificacion-exterior" : "disponibilidad"}?${queryString({ inicio: interval.fechaInicio, fin: interval.fechaFin })}`,
-        ),
-      );
+      try {
+        setResult(
+          await api<WeatherRecommendation>(
+            `/reservas/espacios/${chosen.id}/${weather ? "planificacion-exterior" : "disponibilidad"}?${queryString({ inicio: interval.fechaInicio, fin: interval.fechaFin })}`,
+          ),
+        );
+      } catch (error) {
+        if (weather && isWeatherUnavailable(error)) setWeatherUnavailable(true);
+        else throw error;
+      }
     });
   }
   return (
@@ -263,6 +271,15 @@ export default function Spaces() {
           }
         />
         {action.feedback}
+        {weatherUnavailable && (
+          <div className="availability-result" role="status">
+            <CloudSun size={24} />
+            <div>
+              <h3>{WEATHER_UNAVAILABLE.title}</h3>
+              <p>{WEATHER_UNAVAILABLE.message}</p>
+            </div>
+          </div>
+        )}
         <form onSubmit={(e) => void check(e)} className="availability-form">
           <Select
             label="Espacio"

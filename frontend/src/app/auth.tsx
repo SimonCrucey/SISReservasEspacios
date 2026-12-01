@@ -29,7 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
   useEffect(() => {
     onSessionExpired(() =>
-      close("Tu sesión dejó de ser válida (HTTP 401). Inicia sesión de nuevo."),
+      close("Tu sesión dejó de ser válida. Inicia sesión de nuevo."),
     );
     return () => onSessionExpired(undefined);
   }, [cache]);

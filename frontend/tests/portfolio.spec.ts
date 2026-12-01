@@ -193,7 +193,9 @@ test("registro, SMTP recibido, activación de un uso e inicio de sesión", async
   await page.getByLabel("Contraseña", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Crear cuenta", exact: true }).click();
   await expect(
-    page.getByRole("status").filter({ hasText: "HTTP 200" }),
+    page
+      .getByRole("status")
+      .filter({ hasText: /cuenta|activad|recuperación|contraseña/i }),
   ).toBeVisible();
   const message = await latestMail(standard.email);
   const link = activation(message);
@@ -201,7 +203,9 @@ test("registro, SMTP recibido, activación de un uso e inicio de sesión", async
   await page.getByLabel("Enlace de activación").fill(link);
   await page.getByRole("button", { name: "Activar mi cuenta" }).click();
   await expect(
-    page.getByRole("status").filter({ hasText: "HTTP 200" }),
+    page
+      .getByRole("status")
+      .filter({ hasText: /cuenta|activad|recuperación|contraseña/i }),
   ).toBeVisible();
   const url = new URL(link);
   expect(
@@ -292,7 +296,10 @@ test("disponibilidad, creación, conflicto, confirmación y cancelación", async
   await page
     .getByRole("button", { name: "Planificación exterior", exact: true })
     .click();
-  await expect(page.getByRole("alert")).toContainText("HTTP 503");
+  await expect(
+    page.getByRole("heading", { name: "Pronóstico no disponible" }),
+  ).toBeVisible();
+  await expect(page.locator("body")).not.toContainText("WEATHER_API_KEY");
   await page.getByRole("button", { name: "Consultar disponibilidad" }).click();
   await expect(
     page.getByRole("heading", { name: "Este horario está disponible" }),
@@ -357,7 +364,7 @@ test("disponibilidad, creación, conflicto, confirmación y cancelación", async
     .getByRole("button", { name: "Confirmar reserva", exact: true })
     .click();
   await expect(page.getByRole("dialog").getByRole("alert")).toContainText(
-    "HTTP 409",
+    /transición|confirmar|Cancelada|cancelada|permitida/i,
   );
 });
 test("documentos: archivo vacío, subida, descarga y eliminación lógica", async ({
@@ -577,7 +584,9 @@ test("recuperación SMTP, contraseña anterior rechazada y sesión previa revoca
   ).length;
   await page.getByRole("button", { name: "Solicitar recuperación" }).click();
   await expect(
-    page.getByRole("status").filter({ hasText: "HTTP 200" }),
+    page
+      .getByRole("status")
+      .filter({ hasText: /cuenta|activad|recuperación|contraseña/i }),
   ).toBeVisible();
   const count = mail("messages").messages.filter(
     (m: any) =>
@@ -591,7 +600,9 @@ test("recuperación SMTP, contraseña anterior rechazada y sesión previa revoca
   await page.getByLabel("Código de recuperación").fill(code);
   await page.getByRole("button", { name: "Restablecer contraseña" }).click();
   await expect(
-    page.getByRole("status").filter({ hasText: "HTTP 200" }),
+    page
+      .getByRole("status")
+      .filter({ hasText: /cuenta|activad|recuperación|contraseña/i }),
   ).toBeVisible();
   await call(
     request,
@@ -655,7 +666,9 @@ test("cambio propio y restablecimiento administrativo desde correo recibido", as
   await page.getByLabel("Código de recuperación").fill(code);
   await page.getByRole("button", { name: "Restablecer contraseña" }).click();
   await expect(
-    page.getByRole("status").filter({ hasText: "HTTP 200" }),
+    page
+      .getByRole("status")
+      .filter({ hasText: /cuenta|activad|recuperación|contraseña/i }),
   ).toBeVisible();
   standardToken = await loginApi(request, standard.email, `${password}Admin9`);
   await login(page, standard.email, `${password}Admin9`);

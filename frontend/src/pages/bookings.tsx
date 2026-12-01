@@ -207,7 +207,7 @@ export default function Bookings() {
       setOpen(false);
       setParams({}, { replace: true });
       await cache.invalidateQueries();
-    }, "Reserva creada · HTTP 201.");
+    }, "Reserva creada.");
   }
   async function transition() {
     if (!confirm) return;
@@ -221,7 +221,7 @@ export default function Bookings() {
         setConfirm(null);
         await cache.invalidateQueries();
       },
-      `Reserva ${op.op === "confirmar" ? "confirmada" : "cancelada"} · HTTP 200.`,
+      `Reserva ${op.op === "confirmar" ? "confirmada" : "cancelada"}.`,
     );
   }
   function move(delta: number) {

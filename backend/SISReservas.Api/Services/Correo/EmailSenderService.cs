@@ -86,8 +86,8 @@ public class EmailSenderService(
                 using var smtp = CrearCliente();
                 using var mensaje = new MailMessage
                 {
-                    From = new MailAddress(configuration["SMTP_FROM"]!),
-                    Subject = correo.Asunto,
+                    From = new MailAddress(configuration["SMTP_FROM"]!, "NexSpace"),
+                    Subject = "NexSpace — " + correo.Asunto,
                     Body = correo.Cuerpo
                 };
                 mensaje.To.Add(correo.Destinatario);
