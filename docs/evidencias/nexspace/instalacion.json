@@ -1,0 +1,195 @@
+{
+  "candidato_validado": "be1363ebc6d74d4c774bb0b2f9f294690406886b",
+  "aprobadas": 47,
+  "fallidas": 0,
+  "comprobaciones": [
+    {
+      "prueba": "Crear-Administrador.ps1 salida 1",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Cuenta no activada rechazada por CLI real",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /auth/register HTTP 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "SMTP de activación recibido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Enlace usa el puerto seleccionado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Activación legítima",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Crear-Administrador.ps1 salida 0",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Crear-Administrador.ps1 salida 1",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Segundo aprovisionamiento rechazado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /auth/login HTTP 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /auth/me HTTP 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Administrador real",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /auth/register HTTP 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "SMTP de activación recibido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Enlace usa el puerto seleccionado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Activación legítima",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /auth/login HTTP 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /permission-requests HTTP 201",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /permission-requests/{id}/approve HTTP 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /espacios HTTP 201",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /espacios HTTP 201",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /espacios HTTP 201",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "PUT /espacios/2 HTTP 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /reservas HTTP 201",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /reservas/1/confirmar HTTP 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /reservas HTTP 201",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /reservas/2/confirmar HTTP 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /documentos HTTP 201",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Captura real espacios",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Captura real reservas",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Captura real reportes",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Captura real auditoria",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Iniciar-NexSpace.ps1 salida 0",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": ".env existente permanece idéntico",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Detener-NexSpace.ps1 salida 0",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Detener-NexSpace.ps1 salida 0",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Iniciar-NexSpace.ps1 salida 0",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /reservas/1 HTTP 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Reserva persiste",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /documentos/{id}/descargar HTTP 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Documento persiste",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /auditoria HTTP 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Auditoría persiste",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Procedimiento manual literal salida cero",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Nueve migraciones desde el mismo contexto",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": ".env conservado tras reinicios/manual",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Iniciar-NexSpace.ps1 salida 1",
+      "resultado": "PASS"
+    }
+  ]
+}

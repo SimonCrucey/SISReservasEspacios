@@ -160,7 +160,8 @@ npm --prefix frontend run build
 La validación anterior del candidato 6063737 obtuvo **280 xUnit, 49 pruebas frontend y 12 recorridos
 Playwright aprobados**. No son resultados nuevos de estos scripts. Integración SQL/SMTP, CoreOnly,
 concurrencia, persistencia y comandos adicionales: [configuración y pruebas](docs/CONFIGURACION.md#pruebas).
-Las pruebas de instalación se documentan separadamente; no requieren Pester ni herramientas nuevas.
+[Validación de instalación](docs/VALIDACION-INSTALACION.md): 14 pruebas de scripts y 47 comprobaciones
+del recorrido real aprobadas. No requiere Pester ni herramientas nuevas.
 
 ## Documentación
 
