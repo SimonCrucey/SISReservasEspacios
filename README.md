@@ -138,7 +138,7 @@ flowchart LR
   S --> X[WeatherAPI opcional]
 ```
 
-[Arquitectura y decisiones para la defensa](docs/ARQUITECTURA.md) ·
+
 [Backend sin frontend, mediante Swagger](docs/GUIA-BACKEND.md).
 
 ## Pruebas
