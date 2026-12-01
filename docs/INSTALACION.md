@@ -13,8 +13,9 @@ git checkout main
 .\Iniciar-NexSpace.ps1
 ```
 
-La versión de esta mejora todavía requiere aprobación para publicarse. Durante la revisión local,
-se utiliza un clon del candidato local, sin afirmar que GitHub ya contenga esos cambios.
+Para instalar la versión publicada, clona el repositorio desde GitHub y sigue el procedimiento
+anterior. Las revisiones locales de candidatos se realizan por separado y no forman parte de la
+instalación del evaluador.
 
 Los scripts requieren Windows PowerShell 5.1 o posterior. Si la política local impide ejecutarlos,
 usa una excepción solo para ese proceso, sin Set-ExecutionPolicy ni cambios globales:
