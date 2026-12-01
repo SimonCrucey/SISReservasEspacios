@@ -138,7 +138,7 @@ flowchart LR
   S --> X[WeatherAPI opcional]
 ```
 
-
+[Arquitectura y decisiones de diseño](docs/ARQUITECTURA.md) ·
 [Backend sin frontend, mediante Swagger](docs/GUIA-BACKEND.md).
 
 ## Pruebas
@@ -169,7 +169,7 @@ del recorrido real aprobadas. No requiere Pester ni herramientas nuevas.
 - [Evaluación paso a paso desde la interfaz](docs/GUIA-EVALUACION.md).
 - [Configuración, migraciones, SMTP, WeatherAPI y desarrollo local](docs/CONFIGURACION.md).
 - [API y evaluación exclusiva del backend](docs/GUIA-BACKEND.md).
-- [Arquitectura y defensa oral](docs/ARQUITECTURA.md).
+- [Arquitectura y decisiones de diseño](docs/ARQUITECTURA.md).
 - [Cierre anterior y evidencias sanitizadas](docs/CIERRE-NEXSPACE.md).
 
 ## Información académica e historial

@@ -1,4 +1,4 @@
-# NexSpace — Arquitectura y defensa oral
+# NexSpace — Arquitectura y decisiones de diseño
 
 NexSpace es la identidad comercial de SISReservasEspacios. Es un **monolito modular**, no
 microservicios: un host ASP.NET Core y un DbContext SQL, con un frontend independiente.
@@ -222,7 +222,7 @@ Se distingue texto oficial suministrado de inferencias. No se inventan definicio
 Una ausencia de secretos en el árbol candidato no prueba por sí sola que todo el historial carece
 de ellos. La revisión histórica razonable se informa separadamente y sin imprimir valores.
 
-## Decisiones y límites para defender
+## Decisiones de diseño y limitaciones
 
 - Se reutiliza arquitectura, no se introduce repositorio genérico ni microservicios sin necesidad.
 - JWT no se requiere: sesión revocable y rol se verifican con servidor SQL.
