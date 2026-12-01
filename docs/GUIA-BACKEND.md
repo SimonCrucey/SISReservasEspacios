@@ -74,7 +74,8 @@ El servidor verifica rol/propiedad; ocultar un botón no concede acceso.
 
 Revisa auditoría: inicio administrativo y finalización propia son actores distintos. Contraseñas,
 códigos y tokens no se guardan en historial. Cinco contraseñas incorrectas bloquean temporalmente;
-una respuesta 200 sin sessionToken no equivale a acceso concedido. No bloquees al único Admin.
+una respuesta 200 sin sessionToken no equivale a acceso concedido. No bloquees al único Admin. Los cambios de rol y la desactivación revocan las sesiones
+de la cuenta objetivo: después de reactivarla vuelve a iniciar sesión antes de probar otras operaciones.
 
 ## Permisos
 
