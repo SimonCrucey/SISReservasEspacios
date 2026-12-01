@@ -1,7 +1,7 @@
 # NexSpace — Guía del backend
 
 La API técnica sigue llamándose SISReservasEspacios. Todos los comandos parten de la raíz.
-Requisitos y preparación de `.env`: [README](../README.md#preparación). No uses datos personales.
+Requisitos y preparación de `.env`: [README](INSTALACION.md). No uses datos personales.
 
 ## Arranque sin frontend
 
@@ -11,26 +11,29 @@ cd SISReservasEspacios
 git checkout main
 if (Test-Path .env) { throw 'Conserva tu .env existente; no sobrescribir.' }
 Copy-Item .env.example .env
-docker compose up -d --build
+$compose = @('compose','--env-file','.env','-p','nexspace-backend','-f','docker-compose.yml')
+# Opcional, ANTES de arrancar: interfaz gráfica de Mailpit, sin iniciar web.
+# $compose += @('-f','docker-compose.frontend.yml')
+docker @compose up -d --build api sqlserver mailpit
 ```
 
-API http://localhost:15201/swagger según el ejemplo. Solo se publica API; SQL/SMTP internos.
-Migraciones automáticas antes de HTTP. El comando SQL PowerShell 5.1 del README muestra las nueve.
-Para **Mailpit gráfico sin frontend**, usa el overlay pero selecciona explícitamente los servicios:
+API http://localhost:15201/swagger según el ejemplo; SQL y SMTP internos. Si eliges otros puertos,
+configúralos antes del arranque. Si necesitas red alternativa, fija `$env:DOCKER_TEST_SUBNET` a un
+CIDR libre y añade `-f docker-compose.red-pruebas.yml` al construir `$compose`.
+**Conserva esa misma variable en todas las operaciones siguientes**, incluyendo migraciones,
+aprovisionamiento, logs y down/up. No omitas el nombre de proyecto ni los archivos seleccionados.
+
+Con el overlay gráfico, Mailpit está en http://localhost:8025 y no se inicia frontend porque se
+seleccionan solo api/sqlserver/mailpit. Sin overlay, consulta el buzón interno:
 
 ```powershell
-docker compose -f docker-compose.yml -f docker-compose.frontend.yml up -d api sqlserver mailpit
+docker @compose --profile inspeccion-correo run --rm mail-inspector -fsS http://mailpit:8025/api/v1/messages
 ```
 
-Eso no inicia `web`. Mailpit http://localhost:8025. Para consultar sin publicar su interfaz:
-
-```powershell
-docker compose --profile inspeccion-correo run --rm mail-inspector -fsS http://mailpit:8025/api/v1/messages
-```
-
-La lista contiene ID; reemplaza `ID_DEL_MENSAJE` para obtener el mensaje solo en tu terminal privada:
-`docker compose --profile inspeccion-correo run --rm mail-inspector -fsS http://mailpit:8025/api/v1/message/ID_DEL_MENSAJE`.
-Los cuerpos contienen enlaces/códigos; no los copies a logs, repositorio o capturas.
+Después consulta `/api/v1/message/ID_DEL_MENSAJE` con el mismo comando/servicio. No publiques
+cuerpos, enlaces ni códigos. Las nueve migraciones se aplican automáticamente; el comando SQL
+compatible con PowerShell 5.1 está en [CONFIGURACION.md](CONFIGURACION.md#sql-server-y-migraciones),
+utilizando tu mismo `$compose`.
 
 ## Sesión y cuentas
 
@@ -50,7 +53,7 @@ con al menos ocho caracteres, letra y número. Usa Mailpit real para activar; no
 Aprovisiona el primer Admin tras activarlo:
 
 ```powershell
-docker compose exec -T api dotnet SISReservas.Api.dll --administrador-inicial alex-admin@test.invalid
+docker @compose exec -T api dotnet SISReservas.Api.dll --administrador-inicial alex-admin@test.invalid
 ```
 
 Impide otro Admin inicial, registra auditoría y revoca sesiones. Vuelve a iniciar sesión.
@@ -164,7 +167,7 @@ La atomicidad y fallos SQL se verifican con los probes, no borrando tablas de tu
 
 Ejecuta los comandos Pruebas del README. CoreOnly usa `-CoreOnly -Auditoria`, host real sin Reservas.
 SQL ampliación: `tests/integracion/Validar-PortafolioSql.ps1`; pruebas aisladas, no base personal.
-Mantén un documento y reserva; `docker compose down`, `docker compose up -d` y vuelve a consultar
+Mantén un documento y reserva; `docker @compose down`, `docker @compose up -d` y vuelve a consultar
 mismos IDs/bytes. Si añadiste overlay Mailpit conserva el mismo conjunto de archivos para down/up.
 No elimines volúmenes. Correo capturado temporal puede desaparecer; su cola SQL no.
 Errores esperables400/401/403/404/409/503; entrada inválida es rechazo controlado, no excepción interna.

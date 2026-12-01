@@ -7,8 +7,8 @@ son técnicas y se identifican por separado. Consulte primero [README](../README
 
 ## Fase 1: preparación y cuentas
 
-1. **Evaluador / terminal.** Clona main, copia `.env.example` sin sobrescribir un `.env` existente y ejecuta
-   exactamente el inicio rápido del README. Usa instalación/proyecto nuevos, no `sis-portfolio`.
+1. **Evaluador / terminal.** Clona main y ejecuta el inicio rápido del README (scripts opcionales o procedimiento manual).
+   Conserva su proyecto Compose, archivos y puertos en todas las operaciones. Usa instalación/proyecto nuevos, no `sis-portfolio`.
    NexSpace 5178, API 15201 y Mailpit 8025 deben responder. Cambia puertos antes si están ocupados.
 2. **Anónimo / Registro.** Crea `Alex Evaluador`, `alex-admin@test.invalid` y una contraseña privada
    elegida durante la evaluación (al menos ocho caracteres, letra y número). No hay contraseña fijada.
@@ -19,9 +19,11 @@ son técnicas y se identifican por separado. Consulte primero [README](../README
 4. **Operador / terminal raíz.** Solo después de activar la cuenta y antes de existir otro Administrador:
 
    ```powershell
-   docker compose exec -T api dotnet SISReservas.Api.dll --administrador-inicial alex-admin@test.invalid
+   .\Crear-Administrador.ps1 -Correo alex-admin@test.invalid
    ```
 
+   Si instalaste manualmente, prepara el [contexto único](INSTALACION.md#contexto-compose-único) y usa
+   `docker @compose exec -T api dotnet SISReservas.Api.dll --administrador-inicial alex-admin@test.invalid`.
    La CLI comprueba cuenta activa, impide un segundo aprovisionamiento inicial, audita el cambio,
    revoca sesiones previas y no establece contraseñas. Se crea una cancha de evaluación si no hay espacios.
    Inicia sesión en NexSpace con esa cuenta; comprueba rol Administrador en el perfil.
@@ -127,7 +129,7 @@ son técnicas y se identifican por separado. Consulte primero [README](../README
 
 ## Fase 10: comprobaciones técnicas
 
-19. **Evaluador técnico / terminal raíz.** Ejecuta los comandos Pruebas del README: xUnit,
+19. **Evaluador técnico / terminal raíz.** Ejecuta los comandos Pruebas del README y de CONFIGURACION.md: xUnit,
     TypeScript/Vitest/build/formato, integral `-Auditoria`, CoreOnly y probe SQL. Usa CIDR libre si
     Docker lo exige. Verifica nueve migraciones con el comando PowerShell 5.1 del README.
     Los scripts generan proyectos `sisp5-*` independientes y conservan evidencias locales privadas.
