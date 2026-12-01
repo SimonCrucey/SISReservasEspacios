@@ -249,3 +249,5 @@ aprobación expresa: tener commits locales no implica que GitHub ya los contenga
 [Máquina de estados](docs/maquina-de-estados.md) · [Contexto del agente](AGENTS.md) ·
 [Guía anterior a NexSpace](docs/entregas/guia-main-anterior-nexspace.md) ·
 [Guía académica Asignación 4](docs/entregas/guia-acumulada-asignacion-4.md).
+
+[Informe de cierre local y evidencias sanitizadas](docs/CIERRE-NEXSPACE.md).

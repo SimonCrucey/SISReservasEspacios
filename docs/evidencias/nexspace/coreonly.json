@@ -1,0 +1,514 @@
+{
+  "aprobadas": 127,
+  "fallidas": 0,
+  "pruebas": [
+    {
+      "prueba": "Dos arranques concurrentes completan un catalogo nuevo",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Catalogo nuevo contiene las migraciones versionadas",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Credenciales invalidas fallan sin reintento",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Catalogo offline requiere intervencion sin reintento",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Espera de SQL inaccesible queda acotada",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Origen SMTP correcto",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Login emite sesión",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Origen SMTP correcto",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Login emite sesión",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Origen SMTP correcto",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Login emite sesión",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Origen SMTP correcto",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Login emite sesión",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "H-03 Swagger conserva Core y no publica Reservas",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "H-03 Core ejecuta notificaciones reales de permisos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "H-03 Core ejecuta reporte SQL propio",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "H-02 pipeline real devuelve 503 ante timeout SQL",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "H-02 respuesta omite datos sensibles y detalles internos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "H-02 bloqueo SQL revertido correctamente",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "H-02 reporte funciona tras recuperarse de persistencia",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "H-03 Core recibe recuperación SMTP con correo opcional desactivado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "H-03 Core conserva las migraciones versionadas",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "H-03 Core documento persiste idéntico tras down up",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "H-03 Core preferencias persisten",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "H-03 Core reporte persiste",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 evento HTTP AprobarSolicitud",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 evento HTTP RechazarSolicitud",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 evento HTTP SubirDocumento",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 evento HTTP DesactivarUsuario",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 evento HTTP ReactivarUsuario",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 evento HTTP RestablecerPassword",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 registro completo UTC y valores distintos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 snapshots no incluyen credenciales ni codigos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 registro completo UTC y valores distintos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 snapshots no incluyen credenciales ni codigos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 registro completo UTC y valores distintos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 snapshots no incluyen credenciales ni codigos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 registro completo UTC y valores distintos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 snapshots no incluyen credenciales ni codigos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 registro completo UTC y valores distintos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 snapshots no incluyen credenciales ni codigos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 registro completo UTC y valores distintos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 snapshots no incluyen credenciales ni codigos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 registro completo UTC y valores distintos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 snapshots no incluyen credenciales ni codigos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 filtro actor",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 filtro entidad con resultados distintos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 fecha final incluye dia completo",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 rango sin datos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 auditoria persiste tras down up sin borrar volumen",
+      "resultado": "PASS"
+    }
+  ]
+}

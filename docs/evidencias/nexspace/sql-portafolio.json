@@ -1,0 +1,30 @@
+{
+  "aprobadas": 24,
+  "fallidas": 0,
+  "comprobaciones": [
+    "Actualización desde ocho migraciones conserva espacio y usuarios",
+    "Metadatos nuevos sin inventar capacidad",
+    "Nueve migraciones aplicadas",
+    "Sin diferencias modelo/snapshot",
+    "Reserva anterior a la migración conservada",
+    "Desactivación bloqueada por reserva futura sin cancelación",
+    "Instalación nueva aplica nueve migraciones",
+    "Crear registra ID generado y referencia estable",
+    "Consulta global SQL filtra y pagina",
+    "Consulta global SQL rechaza Estándar",
+    "Fallo de auditoría devuelve error controlado",
+    "Rollback creación no deja espacio huérfano",
+    "Fallo auditado de edición es controlado",
+    "Rollback conserva nombre y versión originales",
+    "Auditoría fallida no se guarda",
+    "SQL Server rechaza escritura de auditoría de forma controlada",
+    "Error SQL real revierte espacio recién insertado",
+    "Error SQL real de auditoría revierte edición",
+    "Después del error SQL se conservan nombre y versión",
+    "Dos contextos coordinados: solo una edición gana",
+    "Solo un evento para edición concurrente",
+    "Concurrencia reserva/desactivar conserva invariante",
+    "Alguna operación concurrente termina correctamente",
+    "Historial anterior conservado"
+  ]
+}

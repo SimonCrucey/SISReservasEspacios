@@ -1,0 +1,383 @@
+{
+  "commit": "3b57c267c5b6a138cd7553dc982a76b972116d2f",
+  "aprobadas": 94,
+  "fallidas": 0,
+  "pruebas": [
+    {
+      "prueba": "Swagger sin frontend",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/auth/register esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Remitente SMTP visible NexSpace",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/auth/activate esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/auth/activate esperado 400 obtenido 400",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/auth/register esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Remitente SMTP visible NexSpace",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/auth/activate esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/auth/activate esperado 400 obtenido 400",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/auth/register esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Remitente SMTP visible NexSpace",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/auth/activate esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/auth/activate esperado 400 obtenido 400",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/auth/login esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/auth/login esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/auth/login esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Admin y Estándar obtienen sesión",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/auth/me esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/users esperado 403 obtenido 403",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/users esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "PUT /api/users/{id}/role esperado 400 obtenido 400",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "PUT /api/users/{id}/role esperado 204 obtenido 204",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "PUT /api/users/{id}/role esperado 204 obtenido 204",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/users/{id}/deactivate esperado 204 obtenido 204",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/auth/me esperado 401 obtenido 401",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/users/{id}/activate esperado 204 obtenido 204",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/auth/login esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/espacios esperado 201 obtenido 201",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/espacios esperado 201 obtenido 201",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/espacios esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/espacios/2 esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/reservas esperado 403 obtenido 403",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/permission-requests esperado 201 obtenido 201",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/reservas esperado 403 obtenido 403",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/permission-requests/pending esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/permission-requests/{id}/approve esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/reservas esperado 201 obtenido 201",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/reservas/1/confirmar esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/reservas esperado 409 obtenido 409",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/reservas/1 esperado 404 obtenido 404",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/reservas esperado 403 obtenido 403",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/reservas esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/espacios/2/desactivar esperado 409 obtenido 409",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/reservas/1/cancelar esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/reservas/1/confirmar esperado 409 obtenido 409",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/reservas/1 esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Estado terminal no cambió",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/espacios/2/desactivar esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/espacios/2/reactivar esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/reservas/espacios/3/planificacion-exterior esperado 503 obtenido 503",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/permission-requests esperado 201 obtenido 201",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/permission-requests/{id}/reject esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/permission-requests/{id}/approve esperado 409 obtenido 409",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/documentos esperado 201 obtenido 201",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/documentos/{id}/descargar esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Descarga bytes originales",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/documentos/{id}/descargar esperado 404 obtenido 404",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/documentos esperado 201 obtenido 201",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "DELETE /api/documentos/{id} esperado 204 obtenido 204",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/documentos/{id}/descargar esperado 404 obtenido 404",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/notificaciones esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "PATCH /api/notificaciones/{id}/leida esperado 204 obtenido 204",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/notificaciones esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "PATCH /api/notificaciones/{id}/leida esperado 204 obtenido 204",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/notificaciones esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Primera fecha de lectura conservada",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "PUT /api/notificaciones/preferencias esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/correos esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/correos esperado 403 obtenido 403",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/reportes/solicitudes esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/reportes/reservas esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/auditoria esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Auditoría registra cambios reales",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/auditoria esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/auditoria esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/auditoria esperado 403 obtenido 403",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/passwords/recovery esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/passwords/reset esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/auth/login esperado 401 obtenido 401",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/auth/me esperado 401 obtenido 401",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/auth/login esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/passwords/reset esperado 400 obtenido 400",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/passwords/{id}/force-reset esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/passwords/reset esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/auth/login esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Nueve migraciones SQL",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/documentos/{id}/descargar esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Persistencia documento",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/reservas/1 esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Persistencia reserva",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/auditoria esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Persistencia auditoría",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "POST /api/auth/logout esperado 200 obtenido 200",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "GET /api/auth/me esperado 401 obtenido 401",
+      "resultado": "PASS"
+    }
+  ]
+}

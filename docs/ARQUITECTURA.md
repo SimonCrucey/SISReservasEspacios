@@ -190,8 +190,8 @@ EF aplica migraciones reales, no EnsureCreated. La base existente no se borra pa
 
 ## Reportes, fechas y errores
 
-Reportes agrupan/suman en SQL y recortan reservas al periodo `[inicio,fin)`, con diferencias de días
-y fracciones de ticks que preservan datetime2(7), no DATEDIFF(second) que redondea límites.
+Reportes agrupan/suman en SQL y recortan reservas al periodo `[inicio,fin)`, reconstruyendo ticks mediante DATEDIFF(second) más las diferencias de componentes de
+milisegundo, microsegundo y nanosegundo/100. Esto preserva datetime2(7); no usa DATEDIFF(second) aislado.
 Estándar solo propio/Admin global. Fechas de calendario de reportes/auditoría son UTC; Hasta incluye
 todo el día sin desbordar DateOnly.MaxValue. Calendario de reservas UI usa Santo Domingo y convierte
 sus límites con biblioteca de zona, no restando4horas. Instantes JSON incluyen Z.

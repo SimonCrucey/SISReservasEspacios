@@ -1,0 +1,1242 @@
+{
+  "aprobadas": 309,
+  "fallidas": 0,
+  "pruebas": [
+    {
+      "prueba": "Dos arranques concurrentes completan un catalogo nuevo",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Catalogo nuevo contiene las migraciones versionadas",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Credenciales invalidas fallan sin reintento",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Catalogo offline requiere intervencion sin reintento",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Espera de SQL inaccesible queda acotada",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Origen SMTP correcto",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Login emite sesión",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Origen SMTP correcto",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Login emite sesión",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Origen SMTP correcto",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Login emite sesión",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Origen SMTP correcto",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Login emite sesión",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Metadatos documento",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Listado aislado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Eliminado oculto",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Eliminación lógica SQL",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Documento persiste en listado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Contenido persiste idéntico",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Código recibido SMTP",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Código recibido SMTP",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Bloqueo sin sesión",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Migraciones SQL del codigo actual",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Bandeja contiene permiso resuelto y reserva confirmada",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Notificaciones JSON declaran UTC",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo con motivo y sin evento duplicado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Preferencia no encola correo opcional",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Bandejas aisladas SQL",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Cola sin cuerpo ni tokens",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Correos JSON declaran UTC",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "UTC HTTP conserva ticks almacenados en SQL",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Permisos JSON declaran UTC",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Reservas JSON declaran UTC",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Reporte SQL horas de reservas",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Limites de reporte JSON declaran UTC",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "H-01 SQL Intervalo completo con fracciones almacenadas: esperado 0.2000003 s, obtenido 0.2000003 s",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "H-01 SQL Interseccion parcial cruzando segundo: esperado 0.1000001 s, obtenido 0.1000001 s",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "H-01 SQL Interseccion dentro del mismo segundo: esperado 0.0300001 s, obtenido 0.0300001 s",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "H-01 SQL suma agrupada conserva fracciones",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Reporte SQL sin datos ajenos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Reporte Admin coincide con demanda real",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Otro rango cambia reporte SQL",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Agregacion SQL permisos y filtro propio",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rango vacio permisos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "H-02 pipeline real devuelve 503 ante timeout SQL",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "H-02 respuesta omite datos sensibles y detalles internos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "H-02 bloqueo SQL revertido correctamente",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "H-02 reporte funciona tras recuperarse de persistencia",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Preferencia persiste tras recreacion",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Lectura persiste tras recreacion",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Concurrencia SQL y SMTP sin duplicacion",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Segunda ejecucion no reenvia",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Negocio completa con SMTP apagado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Tres intentos SQL y Fallido con error",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Fallido no se reprocesa",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Ciclo 1: preferencia y notificacion persisten",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Ciclo 1: cola Fallida persiste",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Ciclo 1: reporte SQL persiste",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Ciclo 1: documento persiste",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Ciclo 2: preferencia y notificacion persisten",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Ciclo 2: cola Fallida persiste",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Ciclo 2: reporte SQL persiste",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Ciclo 2: documento persiste",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Ciclo 3: preferencia y notificacion persisten",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Ciclo 3: cola Fallida persiste",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Ciclo 3: reporte SQL persiste",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Ciclo 3: documento persiste",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Ciclo 4: preferencia y notificacion persisten",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Ciclo 4: cola Fallida persiste",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Ciclo 4: reporte SQL persiste",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Ciclo 4: documento persiste",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Ciclo 5: preferencia y notificacion persisten",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Ciclo 5: cola Fallida persiste",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Ciclo 5: reporte SQL persiste",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Ciclo 5: documento persiste",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 evento HTTP AprobarSolicitud",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 evento HTTP RechazarSolicitud",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 evento HTTP SubirDocumento",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 evento HTTP DesactivarUsuario",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 evento HTTP ReactivarUsuario",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 evento HTTP RestablecerPassword",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 evento HTTP EliminarDocumento",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 evento HTTP CambiarRol",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 evento HTTP IniciarRestablecimiento",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 registro completo UTC y valores distintos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 snapshots no incluyen credenciales ni codigos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 registro completo UTC y valores distintos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 snapshots no incluyen credenciales ni codigos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 registro completo UTC y valores distintos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 snapshots no incluyen credenciales ni codigos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 registro completo UTC y valores distintos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 snapshots no incluyen credenciales ni codigos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 registro completo UTC y valores distintos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 snapshots no incluyen credenciales ni codigos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 registro completo UTC y valores distintos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 snapshots no incluyen credenciales ni codigos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 registro completo UTC y valores distintos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 snapshots no incluyen credenciales ni codigos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 registro completo UTC y valores distintos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 snapshots no incluyen credenciales ni codigos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 registro completo UTC y valores distintos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 snapshots no incluyen credenciales ni codigos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 registro completo UTC y valores distintos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 snapshots no incluyen credenciales ni codigos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 registro completo UTC y valores distintos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 snapshots no incluyen credenciales ni codigos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 registro completo UTC y valores distintos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 snapshots no incluyen credenciales ni codigos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 registro completo UTC y valores distintos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 snapshots no incluyen credenciales ni codigos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 registro completo UTC y valores distintos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 snapshots no incluyen credenciales ni codigos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 registro completo UTC y valores distintos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 snapshots no incluyen credenciales ni codigos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 filtro actor",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 filtro entidad con resultados distintos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 fecha final incluye dia completo",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 rango sin datos",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Rechazo esperado",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "Válido",
+      "resultado": "PASS"
+    },
+    {
+      "prueba": "A4 auditoria persiste tras down up sin borrar volumen",
+      "resultado": "PASS"
+    }
+  ]
+}
